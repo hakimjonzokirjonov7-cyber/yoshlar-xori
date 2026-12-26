@@ -22,13 +22,17 @@ jobs:
           set -o pipefail
           D=$(xcrun simctl list devices available -j | node -e 'const d=Object.entries(JSON.parse(require("fs").readFileSync(0)).devices).filter(([k])=>/iOS/.test(k)).flatMap(([k,v])=>v.map(x=>({...x,k})));const t=d.filter(x=>/iPhone 1[67] Pro Max/.test(x.name)).pop()||d.filter(x=>/iPhone/.test(x.name)).pop();console.error(t.name,t.k);console.log(t.udid)')
           echo "QURILMA=$D" >> "$GITHUB_ENV"
-          xcodebuild build-for-testing -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -E "error|warning: .*swift|\*\*" | sort -u | head -40
+          xcodebuild build-for-testing -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO -quiet > /tmp/y.txt 2>&1 || holat=$?
+          grep -E "error|swift:.*warning" /tmp/y.txt | sort -u | head -40 || true
+          [ -z "${holat:-}" ] || { tail -30 /tmp/y.txt; exit "$holat"; }
           test -d /tmp/dd/Build/Products/Debug-iphonesimulator/YoshlarXori.app
       - name: Sinash
         run: |
           set -o pipefail
           xcrun simctl boot "$QURILMA" || true; xcrun simctl bootstatus "$QURILMA" -b | tail -1
-          xcodebuild test-without-building -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$QURILMA" -derivedDataPath /tmp/dd 2>&1 | grep -E "Test Case|error:|IMKONIYAT|Executed|\*\*" | head -80
+          xcodebuild test-without-building -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$QURILMA" -derivedDataPath /tmp/dd > /tmp/s.txt 2>&1 || holat=$?
+          grep -E "Test Case|error:|IMKONIYAT|Executed|\*\*" /tmp/s.txt | head -80 || tail -40 /tmp/s.txt
+          exit "${holat:-0}"
       - name: Ekran rasmlari
         if: always()
         run: |
