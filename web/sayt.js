@@ -1,7 +1,7 @@
 import { TIL } from './til.js';
 import { xorchi, XOR } from './umumiy/xorchi.js';
 import { audio, Xor, OVOZLAR, chal, xorOvozi } from './umumiy/tovush.js';
-import { klaviatura } from './umumiy/klaviatura.js';
+import { klaviatura, oqmi } from './umumiy/klaviatura.js';
 import * as M from './umumiy/malumot.js';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -41,7 +41,7 @@ new IntersectionObserver(([x]) => { if (!x.isIntersecting) xorJim(); }, { thresh
 const DIA = { bas: [40, 64], tenor: [48, 69], alt: [53, 74], soprano: [60, 81] }, RANG = { bas: ['#520a1e', '#fff'], tenor: ['#0f4b39', '#fff'], alt: ['#ffc46b', '#241017'], soprano: ['#ffdbe3', '#7c0f2d'] }, KET = ['bas', 'tenor', 'alt', 'soprano'];
 const PO = [0, 2, 4, 5, 7, 9, 11], nom = m => { const i = PO.indexOf(m % 12); return i < 0 ? T.notalar[PO.indexOf(m % 12 - 1)] + '♯' : T.notalar[i]; }, nomO = m => nom(m) + (Math.floor(m / 12) - 1);
 let kl, yakka, hozir = -1; const ovB = {};
-function klavQur() { kl?.yechish(); kl = klaviatura({ past: 36, baland: 84, yorliq: 'Pianino', nom: (m, t) => t ? nomO(m) : m % 12 ? nom(m) : nomO(m), bos: m => chal(m, { uz: 1.8, kuch: .6 }) }); $('#ov-klav').replaceChildren(kl.el); kl.kal.forEach(b => { b.tabIndex = -1; }); if (hozir >= 0) { const [a, b] = DIA[KET[hozir]]; kl.belgila(Array.from({ length: b - a + 1 }, (_, i) => a + i)); } }
+function klavQur() { kl?.yechish(); kl = klaviatura({ past: 36, baland: 84, yorliq: 'Pianino', nom: (m, t) => t ? (m % 12 && oqmi(m) ? `${nom(m)} ${Math.floor(m / 12) - 1}` : nomO(m)) : m % 12 ? nom(m) : nomO(m), bos: m => chal(m, { uz: 1.8, kuch: .6 }) }); $('#ov-klav').replaceChildren(kl.el); kl.kal.forEach(b => { b.tabIndex = -1; }); if (hozir >= 0) { const [a, b] = DIA[KET[hozir]]; kl.belgila(Array.from({ length: b - a + 1 }, (_, i) => a + i)); } }
 function yakkaJim() { if (!yakka) return; yakka.s.forEach(clearTimeout); yakka.v.toʻxta(); const b = $('button', ovB[yakka.o]); b.setAttribute('aria-pressed', 'false'); b.firstChild.textContent = T.eshit; $('#ov-guruh').classList.remove('kuylayapti'); kl.belgila([], 'bosildi'); yakka = null; }
 function yakkaKuy(o) {
   if (yakka) { const shu = yakka.o === o; yakkaJim(); if (shu) return; } xorJim(); audio(); const [a, b] = DIA[o], q = [0, 4, 7, 12, 16, 12, 7, 4, 0].map(x => a + 3 + x).filter(m => m <= b), v = xorOvozi(o, q[0], 1.5); kl.belgila([q[0]], 'bosildi');
