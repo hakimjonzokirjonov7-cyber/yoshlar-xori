@@ -44,7 +44,7 @@ final class IlovaSinovi: XCTestCase {
         const {MASHQLAR}=await import('yxilova://xor/ilova/js/mashqlar.js');
         for(const y of ['uy','konsert','mashq','jamoa','jamoa/qoshilish','jamoa/taklif','sozlama',...MASHQLAR.map(m=>'mashq/'+m.id)]){
           location.hash='#/'+y;await new Promise(r=>setTimeout(r,450));const m=document.querySelector('#joy').innerText;
-          if(m.trim().length<10||/ochilmadi|undefined|NaN|\\\\[object/.test(m))x.push(y+': '+m.slice(0,80));
+          if(m.trim().length<10||/ochilmadi|undefined|NaN|\\[object/.test(m))x.push(y+': '+m.slice(0,80));
           if(document.documentElement.scrollWidth>innerWidth+1)x.push(y+': yonga chiqib ketdi');
         }
         location.hash='#/uy';return JSON.stringify(x)

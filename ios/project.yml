@@ -19,8 +19,7 @@ targets:
     platform: iOS
     sources:
       - path: Ilova
-      - path: ../android/assets
-        name: veb
+      - path: ../android/assets # ilova ichida ham «assets» papkasi boʻlib turadi
         type: folder
         buildPhase: resources
     dependencies:

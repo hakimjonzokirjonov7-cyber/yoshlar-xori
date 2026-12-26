@@ -13,7 +13,7 @@ struct Konsert: Decodable {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = TimeZone(identifier: "Asia/Tashkent")
         f.dateFormat = "yyyy-MM-dd HH:mm"
-        return f.date(from: "\(sana) \(vaqt ?? "23:59")")
+        return f.date(from: "\(sana) \(vaqt.flatMap { $0.isEmpty ? nil : $0 } ?? "23:59")")
     }
 }
 
@@ -59,7 +59,7 @@ struct Kun: TimelineEntry {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = TimeZone(identifier: "Asia/Tashkent")!
         let s = "\(c.component(.day, from: b))-\(oy[c.component(.month, from: b) - 1])"
-        return k.vaqt.map { "\(s), \($0)" } ?? s
+        return k.vaqt.flatMap { $0.isEmpty ? nil : "\(s), \($0)" } ?? s
     }
 }
 
