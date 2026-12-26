@@ -1,0 +1,17 @@
+// Bu fayl oʻzi yaratiladi: node sinov/yigish.mjs
+const NOM = 'yx-86a343d5b6', ROʻYXAT = ["./","ilova.css","index.html","js/asos.js","js/asosiy.js","js/bosqich.js","js/mashq-asrash.js","js/mashq-kuyla.js","js/mashq-lugat.js","js/mashq-metronom.js","js/mashq-nafas.js","js/mashq-nota.js","js/mashq-ovoz.js","js/mashq-pianino.js","js/mashq-qizdirish.js","js/mashq-quloq.js","js/mashq-sozlagich.js","js/mashq-talaffuz.js","js/mashq-xor.js","js/mashq-yozuv.js","js/mashqlar.js","js/ovoz-turi.js","js/sahifalar.js","js/xorim.js","manifest.webmanifest","../kontent/malumot.json","../maxfiylik.html","../rasm/belgi-180.png","../rasm/belgi-192.png","../rasm/belgi-512.png","../rasm/belgi-niqob-192.png","../rasm/belgi-niqob-512.png","../umumiy/asos.css","../umumiy/belgi.js","../umumiy/eshit.js","../umumiy/glif.js","../umumiy/klaviatura.js","../umumiy/malumot.js","../umumiy/shrift/YoshlarMatn.woff2","../umumiy/shrift/YoshlarSarlavha.woff2","../umumiy/tovush.js","../umumiy/xorchi.js"];
+self.addEventListener('install', e => e.waitUntil(caches.open(NOM).then(c => c.addAll(ROʻYXAT.map(u => new Request(u, { cache: 'reload' }))))));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('yx-') && x !== NOM).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+const bor = q => caches.match(q, { ignoreSearch: true });
+self.addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.endsWith('/kontent/malumot.json')) { // darrov xotiradagisi, yangisi orqa fonda olinadi va sahifaga aytiladi
+    const eski = bor(q), yangi = fetch(q, { cache: 'no-cache' }).then(async r => {
+      if (!r.ok) return r; const a = await eski, x = await r.clone().text(), y = a && await a.clone().text();
+      if (x !== y) { await (await caches.open(NOM)).put(u.origin + u.pathname, r.clone()); if (a) for (const c of await self.clients.matchAll()) c.postMessage('malumot'); } return r;
+    });
+    e.waitUntil(yangi.catch(() => {})); e.respondWith(eski.then(a => a ? a.clone() : yangi)); return;
+  }
+  if (q.headers.has('range')) return;
+  e.respondWith((async () => (await bor(q)) || (q.mode === 'navigate' && u.pathname.includes('/ilova') && await bor(new URL('./', self.registration.scope))) || fetch(q))());
+});

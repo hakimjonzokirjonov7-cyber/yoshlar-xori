@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Yoshlar Xori</string>
+    <color name="qizil">#7C0F2D</color>
+    <style name="Mavzu" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/ochilish</item>
+        <item name="android:statusBarColor">#520A1E</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:colorAccent">@color/qizil</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29" xmlns:tools="http://schemas.android.com/tools">false</item>
+    </style>
+</resources>

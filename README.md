@@ -1,0 +1,54 @@
+# Yoshlar Xori: ommaviy ilova va sayt
+
+- `web/` — sayt, `web/ilova/` — ilova (brauzerda ham, Android’da ham shu)
+- `web/kontent/malumot.json` — **hamma maʼlumot shu yerda**. Konsert, aloqa, rasm qoʻshish uchun faqat shu fayl oʻzgaradi
+- `web/yuklash/Yoshlar-Xori.apk` — Android ilova
+- `android/` — APK manbasi, `sinov/` — sinovlar
+
+Server yoʻq, hisob ochish yoʻq, foydalanuvchi haqida hech narsa yigʻilmaydi.
+
+## Konsert qoʻshish
+
+`malumot.json` dagi `"konsertlar": []` ichiga yoziladi:
+
+```json
+{
+  "nomi": "Bahor konserti",
+  "sana": "2027-03-21",
+  "vaqt": "19:00",
+  "joy": "Zal nomi",
+  "manzil": "Koʻcha, uy",
+  "kirish": "Bepul",
+  "izoh": "",
+  "dastur": ["Birinchi asar", "Ikkinchi asar"],
+  "chipta": "https://...",
+  "rasm": "afisha.webp"
+}
+```
+
+Faqat `nomi` va `sana` shart. Oʻtgan konsert oʻzi «Oʻtgan chiqishlar»ga tushadi. Yashirish uchun `"korinsin": false`.
+Oʻzgartirgach, yuqoridagi `"yangilangan"` sanasini ham bugungi kunga almashtiring: oʻrnatilgan ilovalar yangilikni shundan biladi.
+
+## Boshqa maʼlumotlar
+
+- `aloqa`: `telegram_kanal`, `instagram`, `youtube` (@ belgisisiz), `telegram_yozish` (arizalar boradigan odam), `telefon`, `pochta`
+- `jamoa`: `tuzilgan_yil`, `rahbar`, `haqida` (har abzas alohida qoʻshtirnoqda)
+- `rasmlar`: `{ "fayl": "sahna.webp", "izoh": "Nima tasvirlangan" }`, fayl `web/rasm/` ga qoʻyiladi
+- `yozuvlar`: `{ "nomi": "Asar", "havola": "https://youtu.be/..." }` yoki `"fayl"`, fayl `web/yozuv/` ga qoʻyiladi
+
+Boʻsh qoldirilgan boʻlim saytda ham, ilovada ham koʻrinmaydi. Aʼzolarning shaxsiy maʼlumoti va roziligi yoʻq odam surati bu yerga **qoʻyilmaydi**.
+
+## Saytni chiqarish
+
+GitHub’da `main` ga yozilsa, sayt oʻzi yangilanadi (Settings → Pages → Source: **GitHub Actions**).
+
+## Sinov va APK
+
+```bash
+node sinov/server.mjs 8123        # kompyuterda ochish: http://localhost:8123
+node sinov/ilova-sinov.mjs        # ilova sinovlari (Playwright kerak)
+node sinov/sayt-sinov.mjs         # sayt sinovlari
+KUTUBXONA=android.jar D8=r8.jar KOD=2 android/yigish.sh   # yangi APK, KOD har safar oshadi
+```
+
+APK kaliti (`android/kalit/`) GitHub’ga tushmaydi. **Kalit yoʻqolsa, oʻrnatilgan ilovani yangilab boʻlmaydi.**

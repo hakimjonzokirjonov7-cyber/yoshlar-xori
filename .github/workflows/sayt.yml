@@ -1,0 +1,22 @@
+# main ga yozilgan har oʻzgarish web/ papkasini GitHub Pages saytiga chiqaradi
+name: Saytni chiqarish
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  sayt:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.chiqar.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Maʼlumot fayli buzilmaganini tekshirish
+        run: node -e "JSON.parse(require('fs').readFileSync('web/kontent/malumot.json','utf8'))"
+      - name: Xizmat fayllarini yangilash
+        run: node sinov/yigish.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+      - id: chiqar
+        uses: actions/deploy-pages@v4

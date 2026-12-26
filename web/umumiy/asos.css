@@ -1,0 +1,29 @@
+/* Umumiy ranglar va shriftlar: sayt ham, ilova ham shu fayldan oladi */
+@font-face{font-family:"Yoshlar Matn";src:url(shrift/YoshlarMatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Yoshlar Sarlavha";src:url(shrift/YoshlarSarlavha.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --qizil:#7c0f2d;--qizil2:#a3133a;--toq:#520a1e;--tun:#2c0510;--yashil:#0f4b39;--yashil2:#1d7a5b;--yalpiz:#d9e8e1;
+  --pushti:#ffdbe3;--oltin:#ffc46b;--siyoh:#241017;--oq:#fff;
+  --matn:"Yoshlar Matn",system-ui,sans-serif;--sarlavha:"Yoshlar Sarlavha","Yoshlar Matn",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body,h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+img,svg{display:block;max-width:100%}
+[hidden]{display:none!important}
+.koʻrinmas{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* xorchi */
+.xorchi{display:block;overflow:visible;width:100%;height:auto}
+.xorchi .yor{opacity:0;transition:opacity .22s}
+.xorchi .soya{transition:opacity .22s}
+.yoniq .xorchi .yor{opacity:1}
+.yoniq .xorchi .soya{opacity:0}
+.xorchi .ogʻiz{transform-origin:30px 20px;transform:scaleY(.28)}
+.kuylayapti .xorchi .ogʻiz{animation:kuyla 1.15s ease-in-out infinite alternate}
+@keyframes kuyla{from{transform:scaleY(.75)}to{transform:scale(1.12,1.35)}}
+@media (prefers-reduced-motion:reduce){.kuylayapti .xorchi .ogʻiz{animation:none;transform:none}}
+/* sahna gajimi */
+.gajim{position:absolute;left:0;right:0;top:0;height:calc(26px + env(safe-area-inset-top));background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2226%22%3E%3Cpath d=%22M-1-9H49V3A24.500 20 0 0 1 0 3Z%22 fill=%22%23520a1e%22 stroke=%22%23ffc46b%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 100%/48px 26px repeat-x,linear-gradient(var(--toq),var(--toq)) top/100% calc(100% - 25px) no-repeat}

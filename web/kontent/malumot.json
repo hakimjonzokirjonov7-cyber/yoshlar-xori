@@ -1,0 +1,76 @@
+{
+  "_izoh": "Sayt ham, ilova ham shu fayldan oʻqiydi. Boʻsh joy koʻrinmaydi. Faqat ommaga ochiq maʼlumot yoziladi: aʼzolarning shaxsiy maʼlumoti, telefon va hujjatlar BU YERGA YOZILMAYDI.",
+  "yangilangan": "2026-12-26",
+  "jamoa": {
+    "nomi": "Yoshlar Milliy Xori",
+    "toliq_nomi": "Oʻzbekiston davlat filarmoniyasi Shermat Yormatov nomidagi «Yoshlar» milliy xor jamoasi",
+    "tuzilgan_yil": "",
+    "rahbar": "",
+    "haqida": [
+      "Biz Oʻzbekiston davlat filarmoniyasining Shermat Yormatov nomidagi «Yoshlar» milliy xor jamoasimiz.",
+      "Xalq qoʻshiqlari va laparlar, estrada va retro taronalar, jahon qoʻshiqlari: hammasini koʻp ovozda, jonli kuylaymiz. Sahnadan tashqarida ham kuylaymiz, masalan metrodagi fleshmoblarda."
+    ],
+    "logotip": "",
+    "haqida_ru": [
+      "Мы хоровой коллектив «Yoshlar» имени Шермата Ёрматова при Узбекской государственной филармонии.",
+      "Народные песни и лапары, эстрада и ретро, песни мира: всё поём вживую и на несколько голосов. Поём и вне сцены, например на флешмобах в метро."
+    ],
+    "haqida_en": [
+      "We are the Yoshlar national choir, named after Shermat Yormatov, of the State Philharmonic of Uzbekistan.",
+      "Folk songs and lapar, pop and retro, songs of the world: all sung live, in many voices. We sing off stage too, for example in metro flash mobs."
+    ]
+  },
+  "aloqa": {
+    "telegram_kanal": "yoshlar_xori",
+    "instagram": "yoshlar_xori",
+    "youtube": "",
+    "telegram_yozish": "",
+    "telefon": "",
+    "pochta": ""
+  },
+  "qoshilish": {
+    "ochiq": true,
+    "talablar": []
+  },
+  "konsertlar": [
+    { "nomi": "Tashkent Cityʼdagi chiqish", "sana": "2026-12-26", "vaqt": "18:00", "joy": "Tashkent City", "izoh": "Jamoamiz yangi dastur bilan chiqadi." },
+    { "nomi": "«Yil ayoli» konserti", "sana": "2026-12-16" },
+    { "nomi": "Andrea Bochelli konserti", "sana": "2026-12-11", "vaqt": "19:00", "joy": "Turkiston sanʼat saroyi" },
+    {
+      "nomi": "Yoshlar Milliy Xori konserti",
+      "sana": "2025-04-11",
+      "dastur": [
+        "Ey nozanin",
+        "«Qarsak oʻyini» («5-qarsak» turkumidan)",
+        "M. Burxonov, «Popuri Bahor»",
+        "Yor-yor",
+        "Samal tau",
+        "Tan atkanda",
+        "Surxoncha popuri",
+        "The Lion Sleeps Tonight",
+        "Vodiy popuri",
+        "Estrada popuri (1990–2025)"
+      ]
+    }
+  ],
+  "yozuvlar": [
+    { "nomi": "Surxoncha", "izoh": "Klip", "havola": "https://youtu.be/hDzZ-GV64eA" },
+    { "nomi": "Yangi Oʻzbekiston yulduzlari", "izoh": "Klip", "havola": "https://youtu.be/dKLrqff1_uk" },
+    { "nomi": "Talaba hayoti", "izoh": "Klip, 2:38", "havola": "https://t.me/yoshlar_xori/158" },
+    { "nomi": "Ey nozanin", "izoh": "2025-yil 11-aprel konsertidan, 2:25", "havola": "https://t.me/yoshlar_xori/50" },
+    { "nomi": "M. Burxonov, «Popuri Bahor»", "izoh": "2025-yil 11-aprel konsertidan, 4:35", "havola": "https://t.me/yoshlar_xori/52" },
+    { "nomi": "Samal tau", "izoh": "2025-yil 11-aprel konsertidan, 4:36", "havola": "https://t.me/yoshlar_xori/54" },
+    { "nomi": "Surxoncha popuri", "izoh": "2025-yil 11-aprel konsertidan, 5:00", "havola": "https://t.me/yoshlar_xori/56" },
+    { "nomi": "The Lion Sleeps Tonight", "izoh": "2025-yil 11-aprel konsertidan, 4:16", "havola": "https://t.me/yoshlar_xori/57" },
+    { "nomi": "Vodiy popuri", "izoh": "2025-yil 11-aprel konsertidan, 4:34", "havola": "https://t.me/yoshlar_xori/58" },
+    { "nomi": "Estrada popuri, 1-qism", "izoh": "2025-yil 11-aprel konsertidan, 3:00", "havola": "https://t.me/yoshlar_xori/59" },
+    { "nomi": "Ilk fleshmobimiz", "izoh": "1:42", "havola": "https://t.me/yoshlar_xori/87" }
+  ],
+  "rasmlar": [],
+  "sayt": "https://hakimjonzokirjonov7-cyber.github.io/yoshlar-xori/",
+  "apk": {
+    "versiya": "1.0",
+    "fayl": "yuklash/Yoshlar-Xori.apk",
+    "hajm": "0,3 MB"
+  }
+}

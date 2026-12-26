@@ -1,0 +1,6 @@
+# Imzo kaliti hech qachon GitHub’ga chiqmaydi
+android/kalit/
+android/qurish/
+android/assets/
+node_modules/
+*.d/

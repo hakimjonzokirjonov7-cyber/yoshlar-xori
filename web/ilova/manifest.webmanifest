@@ -1,0 +1,11 @@
+{
+  "name": "Yoshlar Milliy Xori", "short_name": "Yoshlar Xori", "lang": "uz", "dir": "ltr",
+  "description": "Ovoz va quloq mashqlari, sozlagich, metronom, konsertlar.",
+  "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait-primary",
+  "background_color": "#7c0f2d", "theme_color": "#7c0f2d", "categories": ["music", "education"],
+  "icons": [
+    { "src": "../rasm/belgi-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "../rasm/belgi-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../rasm/belgi-niqob-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }, { "src": "../rasm/belgi-niqob-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [ { "name": "Metronom", "url": "./#/mashq/metronom" }, { "name": "Quloq mashqi", "url": "./#/mashq/quloq" }, { "name": "Konsertlar", "url": "./#/konsert" } ]
+}
