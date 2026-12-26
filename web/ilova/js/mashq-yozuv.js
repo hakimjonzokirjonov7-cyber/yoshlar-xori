@@ -1,4 +1,4 @@
-import { h, tugma, ikon, xabar, tebran, ekranYoniq, kopirik } from './asos.js';
+import { h, tugma, ikon, xabar, tebran, ekranYoniq, faylUlash } from './asos.js';
 import { bosqich } from './bosqich.js';
 import { audio, ovozRejimi } from '../../umumiy/tovush.js';
 import { mikrofonXatosi } from '../../umumiy/eshit.js';
@@ -9,7 +9,7 @@ export default function (el) {
   let oqim, rec, raf = 0, tirik = true, url = [], bosh = 0; const roʻy = h('div', { class: 'yz-roʻy' }), vaqt = h('b', {}, '0:00'), kan = h('canvas', { class: 'yz-t', 'aria-hidden': 'true' }), hol = h('p', { 'aria-live': 'polite' }, 'Yozishni boshlash uchun bosing');
   const roʻyxat = async () => { url.forEach(URL.revokeObjectURL); url = []; let h1 = []; try { h1 = (await ish('readonly', s => s.getAll())).sort((a, b) => b.id - a.id); } catch { roʻy.replaceChildren(h('p', { class: 'mayda' }, 'Bu brauzerda yozuvlar saqlanmaydi (maxfiy oyna boʻlishi mumkin).')); return; } if (!tirik) return;
     roʻy.replaceChildren(...(h1.length ? h1.map(y => { const blob = new Blob([y.b], { type: y.t }), u = URL.createObjectURL(blob); url.push(u); const d = new Date(y.id), nom = `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, ext = /mp4/.test(y.t) ? 'm4a' : /ogg/.test(y.t) ? 'ogg' : 'webm';
-      const yubor = async () => { const f = new File([blob], `yozuv-${y.id}.${ext}`, { type: y.t.split(';')[0] }); if (kopirik?.fayl) { const r = new FileReader(); r.onload = () => kopirik.fayl(f.name, f.type, String(r.result).split(',')[1]); r.readAsDataURL(blob); return; } if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} } else h('a', { href: u, download: f.name }).click(); };
+      const yubor = () => faylUlash(blob, `yozuv-${y.id}.${ext}`);
       return h('div', { class: 'yz-q' }, h('p', {}, h('b', {}, nom), h('small', {}, mm(y.d))), h('audio', { controls: true, src: u, preload: 'metadata' }), h('button', { type: 'button', class: 'dumaloq', 'aria-label': `${nom} yozuvini yuborish`, onclick: yubor }, ikon('ulash')), h('button', { type: 'button', class: 'dumaloq', 'aria-label': `${nom} yozuvini oʻchirish`, onclick: async () => { await ish('readwrite', s => s.delete(y.id)); xabar('Yozuv oʻchirildi'); roʻyxat(); } }, ikon('axlat'))); }) : [h('p', { class: 'mayda' }, 'Hali yozuv yoʻq. Bir jumla kuylab, oʻzingizni chetdan eshitib koʻring.')])); };
   const toʻxta = () => { cancelAnimationFrame(raf); try { if (rec?.state === 'recording') rec.stop(); } catch {} oqim?.getTracks().forEach(t => t.stop()); oqim = null; ovozRejimi('playback'); ekranYoniq(false); bt.classList.remove('yozyapti'); bt.setAttribute('aria-label', 'Yozishni boshlash'); };
   const boshla = async () => {

@@ -1,4 +1,4 @@
-import { h, tugma, ikon, X, saqla, tebran, ekranYoniq } from './asos.js';
+import { h, tugma, ikon, X, saqla, tebran, xabar, ekranYoniq, faylUlash } from './asos.js';
 import { bosqich } from './bosqich.js';
 import { audio, chal, nota, midi } from '../../umumiy/tovush.js';
 import { klaviatura } from '../../umumiy/klaviatura.js';
@@ -43,8 +43,9 @@ export default function (el) {
   const natija = (p, b) => {
     tozala(); const [t, t2] = ovozTuri(p, b); X.ovoz = { past: p, baland: b, tur: t.id, sana: new Date().toISOString().slice(0, 10) }; saqla(); tebran(30);
     kl = klaviatura({ past: PAST, baland: BALAND, nom: (m, u) => u ? nota(m) : (m % 12 === 0 ? nota(m) : ''), bos: m => chal(m, { kuch: .4 }) }); belgilab(kl, p, b); const kj = h('div', { class: 'ov-klav' }, kl.el), yaqin = t2.farq - t.farq < 5;
+    const karta = tugma('Natijani ulashish', async () => { karta.disabled = true; try { const { ovozKartasi } = await import('./ovoz-kartasi.js'); await faylUlash(...await ovozKartasi(X.ovoz)); } catch (e) { console.warn(e); xabar('Rasm tayyorlanmadi, qayta urinib koʻring'); } karta.disabled = false; }, { belgi: 'ulash', tur: 'oltin' });
     bosqich(el, h('div', { class: 'ov natija' }, h('p', {}, 'Ovozingiz shunga yaqin:'), h('h2', { class: 'ov-tur' }, t.nom), h('p', { class: 'nm' }, TAVSIF[t.id]), h('p', { class: 'ov-saq' }, h('b', {}, nota(p)), ' dan ', h('b', {}, nota(b)), ' gacha', `, ${Math.floor((b - p) / 12)} oktava${(b - p) % 12 ? ` va ${(b - p) % 12} yarim ton` : ''}`), kj, yaqin && h('p', {}, `${t2.nom} ham boʻlishi mumkin: diapazoningiz ikkovining oʻrtasida.`), h('p', { class: 'mayda' }, 'Bu taxmin. Yakuniy turni ustoz ovoz rangi va qulay oʻrta notalarni eshitib aytadi. 16 yoshgacha ovoz hali oʻzgaradi.'),
-      h('div', { class: 'qator markaz' }, h('a', { class: 'tugma oltin', href: '#/jamoa/qoshilish' }, 'Xorga qoʻshilish'), h('a', { class: 'tugma oq', href: '#/mashq/qizdirish' }, 'Shu ovozda mashq'), tugma('Qayta oʻlchash', bosh, { tur: 'shaffof' }))));
+      h('div', { class: 'qator markaz' }, karta, h('a', { class: 'tugma oq', href: '#/jamoa/qoshilish' }, 'Xorga qoʻshilish'), h('a', { class: 'tugma oq', href: '#/mashq/qizdirish' }, 'Shu ovozda mashq'), tugma('Qayta oʻlchash', bosh, { tur: 'shaffof' }))));
     setTimeout(() => { const k = kl?.kal.get(Math.round((p + b) / 2)); if (k) kj.scrollTo({ left: k.offsetLeft - kj.clientWidth / 2 }); }, 60);
   };
   bosh(); return () => { tirik = false; tozala(); };

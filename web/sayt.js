@@ -57,7 +57,7 @@ function ovozga(i) {
 }
 
 // ── Ilova ──
-const EK = ['ovoz', 'kuyla', 'quloq', 'qizdirish', 'sozlagich', 'metronom', 'pianino', 'nota'], li = {}, rs = {};
+const EK = ['qatlam', 'ovoz', 'kuyla', 'quloq', 'qizdirish', 'sozlagich', 'metronom', 'pianino', 'nota'], li = {}, rs = {};
 for (const k of EK) { $('#il-roʻy').append(li[k] = e('li', {}, e('a', { href: `ilova/#/mashq/${k}` }, e('b'), e('span')))); li[k].addEventListener('pointerenter', ev => ev.pointerType === 'mouse' && ekran(k)); li[k].firstChild.addEventListener('focus', () => ekran(k)); $('#il-ekran').append(rs[k] = e('img', { src: `rasm/ekran-${k}.webp`, alt: '', width: 390, height: 800, loading: 'lazy' })); }
 let ek; function ekran(k) { if (k === ek) return; const old = ek; ek = k; EK.forEach(x => { li[x].classList.toggle('shu', x === k); rs[x].style.zIndex = x === k ? 3 : x === old ? 2 : 1; }); if (gsap && !kam && old) { const y = EK.indexOf(k) > EK.indexOf(old) ? 100 : -100; gsap.fromTo(rs[k], { yPercent: y }, { yPercent: 0, duration: .55, ease: 'power3.out', overwrite: true }); } }
 

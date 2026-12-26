@@ -1,5 +1,5 @@
 // Yoʻnaltirgich va umumiy koʻrinish
-import { h, ikon, X, saqla, xabar, androidmi, kopirik } from './asos.js';
+import { h, ikon, X, saqla, xabar, ilovami, doʻkon, kopirik, kam } from './asos.js';
 import { notaTili, a4 } from '../../umumiy/tovush.js';
 import { yukla } from '../../umumiy/malumot.js';
 import * as sahifa from './sahifalar.js';
@@ -24,12 +24,13 @@ sozlamaQoʻlla(); matchMedia('(prefers-color-scheme:dark)').addEventListener?.('
 
 pastki.append(...BOʻLIM.map(([id, nom, b]) => h('a', { href: '#/' + id, 'data-id': id }, ikon(b, 26), h('span', {}, nom))));
 
+const yangiroq = (a, b) => { const [x, y] = [a, b].map(s => String(s || '0').split('.').map(Number)); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 export const holat = { m: null };
 export const malumot = (async () => {
   const ichki = yukla('../kontent/malumot.json');
-  if (androidmi) { // avval ichidagi nusxa, keyin saytdagi yangisi
+  if (ilovami) { // avval ichidagi nusxa, keyin saytdagi yangisi
     const m = await ichki; holat.m = m;
-    if (m.sayt) yukla(m.sayt.replace(/\/$/, '') + '/kontent/malumot.json').then(y => { if (y.yangilangan && y.yangilangan >= m.yangilangan) { holat.m = y; if (['uy', 'konsert', 'jamoa'].includes(yoʻl()[0])) chiz(true); } });
+    if (m.sayt) yukla(m.sayt.replace(/\/$/, '') + '/kontent/malumot.json').then(y => { if (y.yangilangan && y.yangilangan >= m.yangilangan) { holat.m = y; if (doʻkon === 'apk' && y.apk?.fayl && yangiroq(y.apk.versiya, kopirik.versiya())) y.yangi = m.sayt.replace(/\/?$/, '/') + y.apk.fayl; if (['uy', 'konsert', 'jamoa'].includes(yoʻl()[0])) chiz(true); } });
     return m;
   }
   return holat.m = await ichki;
@@ -68,9 +69,10 @@ addEventListener('hashchange', () => chiz());
 addEventListener('pagehide', saqla);
 // Android «orqaga» tugmasi: true — ilova oʻzi hal qildi
 window.yxOrqaga = () => { const [a, b] = yoʻl(); if (b) { location.hash = '#/' + a; return true; } if (a !== 'uy') { location.hash = '#/uy'; return true; } return false; };
-chiz();
+// Birinchi ekran tayyor boʻlgach parda ochiladi
+chiz().finally(() => { const p = document.getElementById('parda'); if (!p) return; if (kam()) return p.remove(); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('och'))); setTimeout(() => p.remove(), 1500); });
 
-if ('serviceWorker' in navigator && !androidmi && isSecureContext) {
+if ('serviceWorker' in navigator && !ilovami && isSecureContext) {
   navigator.serviceWorker.register('sw.js').then(r => {
     r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) xabar('Ilova yangilandi. Qayta ochsangiz, yangisi chiqadi.'); }); });
   }).catch(() => {});

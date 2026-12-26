@@ -25,6 +25,7 @@ export function audio() {
   return ctx;
 }
 export const audioBormi = () => ctx;
+export const chiqishga = () => { audio(); return chiqish; };
 export function balandlikQoʻy(v) { balandlik = v; if (chiqish) chiqish.gain.setTargetAtTime(v, ctx.currentTime, .02); }
 
 let A4 = 440;

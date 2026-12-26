@@ -7,7 +7,7 @@ permissions: { contents: read }
 concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   sinov:
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -38,6 +38,7 @@ jobs:
             xcrun simctl launch "$QURILMA" $B -yol "$y" >/dev/null; sleep 4
             xcrun simctl io "$QURILMA" screenshot "rasm/$(echo $y | tr / -).png" >/dev/null 2>&1
           done; ls -l rasm
+          for f in rasm/*.png; do echo "RASM $f"; base64 -b 3000 -i "$f"; echo "RASM-OXIR"; done
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: iphone-rasm, path: rasm, retention-days: 7 }
