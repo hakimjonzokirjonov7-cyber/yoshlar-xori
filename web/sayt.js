@@ -11,8 +11,8 @@ let til = 'uz'; try { til = localStorage.getItem('yx-til') || 'uz'; } catch {} c
 let T = TIL[til];
 
 // ── Xor sahnasi ──
-const TARTIB = ['tenor', 'bas', 'soprano', 'alt'], guruh = {};
-for (const o of TARTIB) { const b = e('button', { type: 'button', class: `xg ${o} yoniq`, 'data-o': o, tabindex: -1, 'aria-hidden': 'true', onclick: () => ovozBos(o) }, XOR.filter(x => x.ovoz === o).map((x, i) => e('span', { html: xorchi(x.tur, i) }))); guruh[o] = b; $('#xor').append(b); }
+const TARTIB = ['tenor', 'bas', 'soprano', 'alt'], guruh = {}; let uch = null; // uch — 3D sahna, boʻlmasa chizma
+for (const o of TARTIB) { const b = e('button', { type: 'button', class: `xg ${o} yoniq`, 'data-o': o, tabindex: -1, 'aria-hidden': 'true', onclick: () => ovozBos(o), onpointerenter: ev => ev.pointerType === 'mouse' && uch?.ustida(o), onpointerleave: () => uch?.ustida(null) }, XOR.filter(x => x.ovoz === o).map((x, i) => e('span', { html: xorchi(x.tur, i) }))); guruh[o] = b; $('#xor').append(b); }
 const xor = new Xor(() => notalar()), bt = {}, soz = $('#xor-soz');
 for (const o of ['soprano', 'alt', 'tenor', 'bas']) $('#xor-tugma').append(bt[o] = e('button', { type: 'button', 'aria-pressed': 'false', onclick: () => ovozBos(o) }));
 const ham = e('button', { type: 'button', class: 'ham', onclick: () => { sahnaJim(); audio(); const h = xor.on.size === 4; OVOZLAR.forEach(o => xor.almashtir(o, !h)); holat(); if (!h) notalar(); } }); $('#xor-tugma').append(ham);
@@ -20,11 +20,11 @@ function ovozBos(o) { yakkaJim(); audio(); if (xor.almashtir(o)) { holat(); nota
 function holat() {
   const n = xor.on.size; for (const o of TARTIB) { const s = xor.on.has(o); guruh[o].classList.toggle('yoniq', !n || s); guruh[o].classList.toggle('kuylayapti', s); bt[o].setAttribute('aria-pressed', s); }
   ham.textContent = n === 4 ? T.jim : T.ham; soz.textContent = !n ? T.h1 : n === 4 ? (matchMedia('(hover:hover)').matches ? T.h3 : T.h4) : T.h2;
-  if (gsap && !kam) gsap.to(kuch, { v: n / 4, duration: .7, overwrite: true }); if (n && !toʻlqinda) toʻlqin();
+  uch?.kuylasin(xor.yoniq); if (gsap && !kam) gsap.to(kuch, { v: n / 4, duration: .7, overwrite: true }); if (n && !toʻlqinda) toʻlqin();
 }
 const NOTA = '<svg viewBox="0 0 40 60" width="26" aria-hidden="true"><path d="M16 48V8L36 3V14L21 18V48" fill="currentColor"/><ellipse cx="13" cy="49" rx="10" ry="7.500" transform="rotate(-18 13 49)" fill="currentColor"/></svg>';
 function notalar(faqat) {
-  if (kam || !gsap || document.hidden) return; const sahna = $('#bosh'), R = sahna.getBoundingClientRect(); if (R.bottom < 100) return;
+  if (uch) return uch.nota(faqat); if (kam || !gsap || document.hidden) return; const sahna = $('#bosh'), R = sahna.getBoundingClientRect(); if (R.bottom < 100) return;
   for (const o of faqat ? [faqat] : xor.yoniq) { const s = $$('span', guruh[o]), q = s[Math.floor(Math.random() * s.length)].getBoundingClientRect(), n = e('i', { class: 'nota-u', html: NOTA }); sahna.append(n);
     gsap.fromTo(n, { x: q.left - R.left + q.width * .4, y: q.top - R.top, scale: .3, opacity: 1, rotation: -12 }, { y: q.top - R.top - 150 - Math.random() * 130, x: `+=${(Math.random() - .5) * 130}`, scale: 1.25, rotation: 14, opacity: 0, duration: 2.3, ease: 'power1.out', onComplete: () => n.remove() }); }
 }
@@ -36,6 +36,24 @@ $('#bosh').addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse
 const sahnaJim = () => yakkaJim(), xorJim = () => { if (xor.on.size) { xor.toʻxta(); holat(); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { xorJim(); yakkaJim(); } });
 new IntersectionObserver(([x]) => { if (!x.isIntersecting) xorJim(); }, { threshold: .12 }).observe($('#bosh'));
+
+// ── 3D sahna: faqat kuchi yetadigan qurilmada va kam trafik rejimi oʻchiq boʻlsa; aks holda chizma qoladi ──
+const MAJBUR = /[?&]3d=1/.test(location.search), bosh3d = $('#uch-joy');
+function kuchli() {
+  if (MAJBUR) return true; const c = navigator.connection; let q; try { q = sessionStorage.getItem('yx-3d'); } catch {}
+  if (!(q !== 'yoʻq' && !!window.WebGL2RenderingContext && !c?.saveData && !/2g|3g/.test(c?.effectiveType || '') && (navigator.deviceMemory === undefined || navigator.deviceMemory >= 4 && navigator.hardwareConcurrency >= 4))) return false; // iPhone xotirani aytmaydi, yadroni kam koʻrsatadi
+  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); const d = gl?.getExtension('WEBGL_debug_renderer_info'), nom = gl ? String(gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : '';
+  gl?.getExtension('WEBGL_lose_context')?.loseContext(); return !!gl && !/swiftshader|llvmpipe|softpipe|basic render|software/i.test(nom); // videokartasiz qurilma 3D faylni yuklamaydi ham
+}
+const chizmaga = () => TARTIB.forEach(o => guruh[o].removeAttribute('style'));
+function uchYukla() {
+  const past = $('.sahna-past'), supa = $('.supa'), h1 = $('#h-bosh');
+  const hudud = () => { const w = bosh3d.clientWidth, y = h1.offsetTop + h1.offsetHeight + bosh3d.clientHeight * .025, d = w < 761 ? .07 : .09; return { x: w * d, w: w * (1 - 2 * d), y, h: Math.max(120, past.offsetTop + supa.offsetTop - y - 4) }; };
+  let oxirgi = null; const joylandi = q => { oxirgi = q; if (uch) for (const o of TARTIB) Object.assign(guruh[o].style, { left: q[o].x + 'px', top: q[o].y - past.offsetTop + 'px', width: q[o].w + 'px', height: q[o].h + 'px' }); };
+  const voz = () => { try { sessionStorage.setItem('yx-3d', 'yoʻq'); } catch {} uch = null; $('#bosh').classList.remove('uch'); gsap.set('.parda', { scaleX: .05 }); chizmaga(); };
+  return new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 200)))(r, { timeout: 600 })).then(() => import('./sahna3d.js')).then(m => m.sahna3d({ joy: bosh3d, xor: XOR, hudud, joylandi, voz, majbur: MAJBUR }))
+    .then(s => { uch = s; $('#bosh').classList.add('uch'); joylandi(oxirgi); holat(); if (MAJBUR) { window.__uch = s; if (/[?&]kadr/.test(location.search)) s.tinch(true); } return s; }).catch(x => { if (MAJBUR) console.error(x); chizmaga(); bosh3d.replaceChildren(); return null; });
+}
 
 // ── Toʻrt ovoz ──
 const DIA = { bas: [40, 64], tenor: [48, 69], alt: [53, 74], soprano: [60, 81] }, RANG = { bas: ['#520a1e', '#fff'], tenor: ['#0f4b39', '#fff'], alt: ['#ffc46b', '#241017'], soprano: ['#ffdbe3', '#7c0f2d'] }, KET = ['bas', 'tenor', 'alt', 'soprano'];
@@ -95,15 +113,15 @@ if (gsap && ST) {
   ST.create({ trigger: '#ovozlar', start: 'top top', end: 'bottom bottom', onUpdate: s => ovozga(Math.min(3, Math.floor(s.progress * 4))) });
   ST.matchMedia({ '(min-width:761px)': () => EK.forEach(k => ST.create({ trigger: li[k], start: 'top 56%', end: 'bottom 56%', onToggle: s => s.isActive && ekran(k) })) });
   if (!kam) {
-    gsap.set('.parda', { scaleX: 1, visibility: 'visible' });
-    const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } }), kir = { v: 0 };
-    harflar.forEach(h => vazn(h, 120));
-    tl.to('.parda', { scaleX: () => innerWidth < 761 ? .045 : .05, duration: 1.7 }, .25)
-      .from('.nurlar i', { opacity: 0, duration: 1, stagger: .15 }, 1)
-      .to(kir, { v: 1, duration: 1.9, ease: 'none', onUpdate: () => harflar.forEach((h, i) => { const p = Math.min(1, Math.max(0, kir.v * 2.2 - i / harflar.length * 1.2)); vazn(h, 120 + 680 * (1 - (1 - p) ** 3)); }) }, .6)
-      .from($$('#xor .xg>span'), { yPercent: 70, opacity: 0, duration: .8, ease: 'back.out(1.3)', stagger: { each: .035, from: 'center' } }, .9)
-      .from('.supa>*', { opacity: 0, y: 18, duration: .5, stagger: .1, ease: 'power2.out' }, 1.8);
-    addEventListener('pointerdown', () => tl.timeScale(3), { once: true });
+    gsap.set('.parda', { scaleX: 1, visibility: 'visible' }); const kir = { v: 0 }; harflar.forEach(h => vazn(h, 120));
+    // Sarlavha va tugmalar parda oldida, darrov koʻrinadi; parda esa 3D sahna tayyor boʻlganda (yoki 2 soniyadan keyin) ochiladi
+    gsap.to(kir, { v: 1, duration: 1.7, delay: .15, ease: 'none', onUpdate: () => harflar.forEach((h, i) => { const p = Math.min(1, Math.max(0, kir.v * 2.2 - i / harflar.length * 1.2)); vazn(h, 120 + 680 * (1 - (1 - p) ** 3)); }) });
+    let ochildi = false; const chizmaOch = () => {
+      if (ochildi) return; ochildi = true; const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } }).to('.parda', { scaleX: () => innerWidth < 761 ? .045 : .05, duration: 1.7 }, .1).from('.nurlar i', { opacity: 0, duration: 1, stagger: .15 }, .8)
+        .from($$('#xor .xg>span'), { yPercent: 70, opacity: 0, duration: .8, ease: 'back.out(1.3)', stagger: { each: .035, from: 'center' } }, .7); addEventListener('pointerdown', () => tl.timeScale(3), { once: true });
+    };
+    if (kuchli()) { const kut = setTimeout(chizmaOch, 2200); uchYukla().then(s => { clearTimeout(kut); if (!s) return chizmaOch(); s.och(ochildi); ochildi = true; }); } else chizmaOch();
+    ST.create({ trigger: '#bosh', start: 'top top', end: 'bottom top', onUpdate: s => uch?.varaq(s.progress) });
     gsap.to('#bosh h1', { yPercent: -22, ease: 'none', scrollTrigger: { trigger: '#bosh', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.nurlar i', { rotation: '+=7', duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .8 }, scrollTrigger: { trigger: '#bosh', toggleActions: 'play pause resume pause' } });
     gsap.timeline({ scrollTrigger: { trigger: tz, start: 'top 82%' } }).from($$('.xg>span', tz), { yPercent: 100, duration: .7, ease: 'back.out(1.3)', stagger: .025 }).to($$('.xg>span svg', tz), { scaleY: .8, transformOrigin: '50% 100%', duration: .55, ease: 'power2.inOut', stagger: .02 }, '+=.25').to($$('.xg>span svg', tz), { scaleY: 1, duration: .6, ease: 'power2.inOut', stagger: .02 }, '+=.35');

@@ -1,7 +1,8 @@
 # Yoshlar Xori: ommaviy ilova va sayt
 
-- `web/` — sayt, `web/ilova/` — ilova (brauzerda, Android va iPhone’da ham shu)
+- `web/` — sayt, `web/ilova/` — ilova (brauzerda, Android va iPhoneʼda ham shu)
 - `web/kontent/malumot.json` — **hamma maʼlumot shu yerda**. Konsert, aloqa, rasm qoʻshish uchun faqat shu fayl oʻzgaradi
+- `sahna3d/` — bosh sahifadagi 3D sahna manbasi. Oʻzgartirgach: `cd sahna3d && npm install && npm run yig` (natija `web/sahna3d.js`). Ilovaga kirmaydi, kuchsiz qurilmada oʻrnida chizma turadi
 - `web/yuklash/Yoshlar-Xori.apk` — Android ilova
 - `android/` — Android ilova manbasi (APK va Google Play uchun AAB), `ios/` — iPhone ilovasi va vidjet
 - `dokon/` — App Store va Google Play uchun matnlar, anketa javoblari, qadamlar
@@ -42,7 +43,7 @@ Boʻsh qoldirilgan boʻlim saytda ham, ilovada ham koʻrinmaydi. Aʼzolarning sh
 
 ## Saytni chiqarish
 
-GitHub’da `main` ga yozilsa, sayt oʻzi yangilanadi (Settings → Pages → Source: **GitHub Actions**).
+GitHubʼda `main` ga yozilsa, sayt oʻzi yangilanadi (Settings → Pages → Source: **GitHub Actions**).
 
 ## Sinov va APK
 
@@ -56,4 +57,4 @@ KUTUBXONA=android.jar D8=r8.jar BUNDLETOOL=bundletool.jar android/yigish.sh   # 
 
 GitHub Actions har oʻzgarishda ilovani Android 11, 14, 16 emulyatorida va iPhone simulyatorida ochib tekshiradi.
 
-APK kaliti (`android/kalit/`) GitHub’ga tushmaydi. **Kalit yoʻqolsa, oʻrnatilgan ilovani yangilab boʻlmaydi.**
+APK kaliti (`android/kalit/`) GitHubʼga tushmaydi. **Kalit yoʻqolsa, oʻrnatilgan ilovani yangilab boʻlmaydi.**

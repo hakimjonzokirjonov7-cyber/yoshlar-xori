@@ -1,0 +1,10 @@
+{
+  "name": "yoshlar-xori-sahna",
+  "private": true,
+  "type": "module",
+  "description": "Sayt bosh sahifasidagi 3D sahna. Yigʻish: npm ci && npm run yig",
+  "scripts": {
+    "yig": "esbuild sahna.js --bundle --minify --format=esm --target=es2020 --charset=utf8 --legal-comments=inline --outfile=../web/sahna3d.js"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.188.0" }
+}
