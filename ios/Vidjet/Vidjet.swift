@@ -82,21 +82,24 @@ struct Taqdim: TimelineProvider {
     }
 }
 
-/// Sahna tepasidagi oltin hoshiyali parda
-struct Gajim: Shape {
+/// Vidjet tepasidagi atlas qirrasi: har ip har xil uzunlikda
+struct Qirra: Shape {
+    private let uzunlik: [CGFloat] = [0.62, 0.9, 0.55, 0.7, 1, 0.66, 0.58, 0.82, 0.5, 0.74, 0.95, 0.6]
     func path(in r: CGRect) -> Path {
         var p = Path()
-        let n = max(3, Int((r.width / 26).rounded())), w = r.width / CGFloat(n)
-        p.move(to: .zero)
-        p.addLine(to: CGPoint(x: r.width, y: 0))
-        p.addLine(to: CGPoint(x: r.width, y: r.height * 0.3))
-        for i in (0..<n).reversed() {
-            p.addQuadCurve(to: CGPoint(x: CGFloat(i) * w, y: r.height * 0.3), control: CGPoint(x: (CGFloat(i) + 0.5) * w, y: r.height * 1.7))
+        let n = max(12, Int((r.width / 7).rounded())), w = r.width / CGFloat(n)
+        for i in 0..<n {
+            p.addRect(CGRect(x: CGFloat(i) * w, y: 0, width: w + 0.3, height: r.height * uzunlik[(i * 5) % uzunlik.count]))
         }
-        p.closeSubpath()
         return p
     }
 }
+
+/// Toʻrt ovoz rangi: bas, tenor, alt, soprano
+private let toʻrtRang: [Gradient.Stop] = {
+    let r = [Color(red: 0.25, green: 0.39, blue: 1), Color(red: 0.09, green: 0.78, blue: 0.69), Color(red: 1, green: 0.7, blue: 0.1), Color(red: 0.94, green: 0.16, blue: 0.35)]
+    return r.enumerated().flatMap { [Gradient.Stop(color: $0.element, location: CGFloat($0.offset) / 4), Gradient.Stop(color: $0.element, location: CGFloat($0.offset + 1) / 4)] }
+}()
 
 struct Korinish: View {
     let e: Kun
@@ -124,7 +127,7 @@ struct Fon: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color("Qizil")
-            Gajim().fill(Color("Toq")).overlay(Gajim().stroke(Color("Oltin"), lineWidth: 2)).frame(height: 20).padding(.horizontal, -2).offset(y: -2)
+            Qirra().fill(LinearGradient(stops: toʻrtRang, startPoint: .leading, endPoint: .trailing)).frame(height: 13)
         }
     }
 }

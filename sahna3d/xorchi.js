@@ -1,82 +1,114 @@
-// Xorchi: qoʻgʻirchoqqa oʻxshash 3D shakl. Sayt chizmasidagi ranglar, haqiqiy odamlar emas.
-import { BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Matrix4, SphereGeometry, TorusGeometry, Vector3 } from 'three';
+// Xorchilar: oʻylab topilgan qahramonlar. Ayollar atlas koʻylakda, erkaklar toʻnda; soch turmagi, doʻppi va ranglar har xil.
+import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const TERI = '#f2bd9f', OQ = '#fffafa', QIZIL = '#a3133a', OLTIN = '#ffbf5e', SOCH = ['#2b0f0c', '#1d0d10', '#3a1a12', '#24100f'];
+export const TERI = '#efb691', SOCH = '#1c1012', ZAR = '#f2b645', OQ = '#fbf7f0', QORA = '#17181d';
+/** Mato turi: 0 — tekis rang, 1 — atlas, 2 — toʻn (1-rang), 3 — beqasam yoʻli, 4 — zar, 5 — doʻppi, 6 — nimcha (3-rang) */
+export const M = { tekis: 0, atlas: 1, ton: 2, beqasam: 3, zar: 4, doppi: 5, nimcha: 6 };
 const silliq = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, ara = (a, b, t) => a + (b - a) * t;
 
-/** Hamma nuqtaga bitta rang. Kerak boʻlsa f(nuqta) rangni oʻzgartiradi */
-function boʻya(g, rang, f) {
-  const p = g.attributes.position, a = new Float32Array(p.count * 3), c = new Color(rang), k = new Color(), v = new Vector3();
-  for (let i = 0; i < p.count; i++) { k.copy(c); if (f) f(k, v.fromBufferAttribute(p, i)); k.toArray(a, i * 3); }
-  g.setAttribute('color', new Float32BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g;
+/** Rang, mato turi va naqsh oʻrnini yozadi */
+function jihoz(g, rang, mato = 0, pu) {
+  const n = g.attributes.position.count, c = new Color(rang), a = new Float32Array(n * 3), m = new Float32Array(n).fill(mato), p = g.attributes.pu || new BufferAttribute(new Float32Array(n * 2), 2), v = new Vector3();
+  for (let i = 0; i < n; i++) { c.toArray(a, i * 3); if (pu) { v.fromBufferAttribute(g.attributes.position, i); p.setXY(i, ...pu(v)); } }
+  g.setAttribute('color', new Float32BufferAttribute(a, 3)); g.setAttribute('mato', new Float32BufferAttribute(m, 1)); g.setAttribute('pu', p); g.deleteAttribute('uv'); return g;
 }
-/** Parametrli sirt: f(u, v) → [x, y, z] */
-export function sirt(nu, nv, f, teskari) {
-  const p = [], ix = [], g = new BufferGeometry();
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) p.push(...f(i / nu, j / nv));
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(...(teskari ? [a, c, b, b, c, d] : [a, b, c, b, d, c])); }
-  g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+/** Parametrli sirt: f(u, v) → [x, y, z]; naqsh(u, v) → mato oʻrni */
+function sirt(nu, nv, f, naqsh = (u, v) => [u, v]) {
+  const p = [], q = [], ix = [], g = new BufferGeometry();
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...f(i / nu, j / nv)); q.push(...naqsh(i / nu, j / nv)); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
+  g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('pu', new Float32BufferAttribute(q, 2)); g.setIndex(ix); g.computeVertexNormals();
+  return g;
 }
+const shar = (r, x, y, z, sx = 1, sy = 1, sz = 1, n = 12) => new SphereGeometry(r, n, Math.round(n * .7)).scale(sx, sy, sz).translate(x, y, z);
 
-// Libos: pastga kengayadi, etagida taxlamalar
-const KESIM = [[0, .335], [.05, .335], [.3, .285], [.6, .238], [.9, .212], [1.06, .208], [1.15, .185], [1.22, .13], [1.27, .075], [1.32, .062]];
-const radius = y => { let i = 1; while (i < KESIM.length - 1 && KESIM[i][0] < y) i++; const [a, b] = [KESIM[i - 1], KESIM[i]]; return ara(a[1], b[1], silliq(a[0], b[0], y)); };
-/** burchak 0 — old tomon */
-const tana = (b, y, ust = 0) => { const r = radius(y) * (1 + (.085 * Math.cos(b * 9) + .03 * Math.cos(b * 18 + 1)) * (1 - silliq(.1, .95, y))) + ust; return [Math.sin(b) * r * 1.1, y, Math.cos(b) * r * .84]; };
+// Gavda kesimlari: [y, eni, qalinligi]
+const AYOL = [[0, .325, .3], [.12, .3, .275], [.4, .235, .21], [.7, .18, .158], [.88, .158, .132], [1.0, .122, .1], [1.05, .119, .098], [1.16, .14, .122], [1.24, .152, .118], [1.31, .165, .092], [1.36, .135, .075], [1.39, .075, .062], [1.425, .05, .052]];
+const ERKAK = [[.42, .2, .165], [.5, .196, .162], [.75, .182, .148], [.92, .168, .132], [1.02, .162, .122], [1.12, .176, .128], [1.22, .192, .128], [1.3, .2, .104], [1.36, .16, .082], [1.395, .085, .066], [1.43, .058, .058]];
+const kesim = (J, y) => { let i = 1; while (i < J.length - 1 && J[i][0] < y) i++; const [a, b] = [J[i - 1], J[i]], t = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))), s = t * t * (3 - 2 * t) * .5 + t * .5; return [ara(a[1], b[1], s), ara(a[2], b[2], s)]; };
+/** b = 0 old tomon; ust — matodan balandligi */
+const nuqta = (J, b, y, ust = 0, taxlam = 0) => { const [x, z] = kesim(J, y), k = 1 + taxlam * (.1 * Math.cos(b * 8 + .6) + .045 * Math.cos(b * 13)) * (1 - silliq(.05, .85, y)); return [Math.sin(b) * (x * k + ust), y, Math.cos(b) * (z * k + ust)]; };
+const PI2 = Math.PI * 2;
 
-export function tanaShakli() {
-  const q = [boʻya(sirt(54, 16, (u, v) => tana((u * 2 - 1) * Math.PI, v * 1.32)), OQ, (c, p) => c.multiplyScalar(ara(.86, 1, silliq(0, .5, p.y))))];
-  for (const s of [-1, 1]) {
-    // yoqa: yelkadan koʻkrakka tushadigan lenta
-    q.push(boʻya(sirt(3, 14, (u, v) => { const y = ara(1.268, .985, v), b = s * ara(1.05, .03, v ** .85); return tana(b + s * (u - .5) * ara(.75, .3, v), y - (u - .5) * .05, .014); }, s > 0), QIZIL));
-    // yeng: yelkadan qoʻlga, uchi keng
-    const A = [s * .185, 1.13, 0], B = [s * .37, .86, .07], C = [s * .12, .83, .25], mk = t => A.map((a, i) => (1 - t) ** 2 * a + 2 * t * (1 - t) * B[i] + t * t * C[i]);
-    q.push(boʻya(sirt(12, 9, (u, v) => {
-      const o = new Vector3(...mk(v)), t = new Vector3(...mk(Math.min(1, v + .02))).sub(new Vector3(...mk(Math.max(0, v - .02)))).normalize(), n = new Vector3(0, 0, 1).cross(t).normalize(), m = t.clone().cross(n), b = u * Math.PI * 2, r = v > .97 ? .035 : ara(.088, .092, v) - .016 * Math.sin(v * Math.PI);
-      return o.addScaledVector(n, Math.cos(b) * r).addScaledVector(m, Math.sin(b) * r).toArray();
-    }), OQ, (c, p) => c.multiplyScalar(.965)));
-    q.push(boʻya(new SphereGeometry(.043, 10, 8).translate(s * .12, .85, .285), TERI));
-    // oltin jild: ochiq kitob
-    q.push(boʻya(new BoxGeometry(.165, .235, .014).translate(s * .0825, 0, 0).rotateY(-s * .2).rotateX(.16).translate(0, .885, .33), OLTIN, c => c.multiplyScalar(s < 0 ? 1.12 : 1.25)));
-    q.push(boʻya(new BoxGeometry(.15, .215, .01).translate(s * .078, .004, -.012).rotateY(-s * .2).rotateX(.16).translate(0, .885, .33), '#fff4e0'));
+function oyoq(q, s, past, rang) { q.push(jihoz(shar(.062, s * .085, .04, .05, .8, .62, 1.75), rang)); if (past) q.push(jihoz(new CylinderGeometry(.078, .066, past, 14, 1, true).translate(s * .088, past / 2 + .03, 0), QORA)); }
+
+/** nimcha: ustidan zar jiyakli duxoba kamzul */
+export function ayolTana(nimcha) {
+  const q = [jihoz(sirt(48, 20, (u, v) => nuqta(AYOL, (u - .5) * PI2, v ** .9 * 1.4, 0, 1), (u, v) => [(u - .5) * 9, v ** .9 * 1.4 * 3.1]), '#ffffff', M.atlas)];
+  q.push(jihoz(new CylinderGeometry(.045, .055, .1, 14, 1, true).translate(0, 1.42, 0), TERI));
+  if (nimcha) {
+    const y = v => ara(.95, 1.33, v), och = v => ara(.17, .42, silliq(.35, 1, v)), yon = t => { const r = t - Math.floor(t); return r; };
+    q.push(jihoz(sirt(44, 12, (u, v) => { const b = ara(och(v), PI2 - och(v), u); const [x, yy, z] = nuqta(AYOL, b, y(v), .011 + .006 * (1 - v)); return [x, yy, z]; }, (u, v) => [yon(u) * 8, v * 2]), '#ffffff', M.nimcha));
+    for (const s of [-1, 1]) q.push(jihoz(sirt(2, 14, (u, v) => nuqta(AYOL, s * (och(v) + (u - .5) * .15 * s), y(v), .0165 + .005 * (1 - v))), ZAR, M.zar));
+    q.push(jihoz(sirt(44, 1, (u, v) => nuqta(AYOL, ara(och(0), PI2 - och(0), u), ara(.947, .975, v), .021)), ZAR, M.zar));
   }
-  q.push(boʻya(new BoxGeometry(.014, .238, .016).rotateX(.16).translate(0, .885, .333), '#a86f1c'));
+  // marjon
+  for (const [r, y] of nimcha ? [[.082, 1.352]] : [[.082, 1.352], [.1, 1.325]]) q.push(jihoz(new TorusGeometry(r, .0062, 6, 26, 2.5).rotateZ(-Math.PI / 2 - 1.25).rotateX(-.95).translate(0, y + .012, .035), ZAR, M.zar));
+  oyoq(q, -1, 0, '#3a0f18'); oyoq(q, 1, 0, '#3a0f18'); return mergeGeometries(q);
+}
+/** Toʻn: oldi ochiq, zar jiyakli, belbogʻli; ichida oq koʻylak */
+export function erkakTana(beqasam) {
+  const q = [], och = y => ara(.34, .1, silliq(.42, .95, y)) + .3 * silliq(1.08, 1.37, y), T = beqasam ? M.beqasam : M.ton, y = v => ara(.42, 1.392, v);
+  q.push(jihoz(sirt(42, 14, (u, v) => { const b = ara(och(y(v)), PI2 - och(y(v)), u); return nuqta(ERKAK, b, y(v), .012, .35); }, (u, v) => [u * 17, y(v) * 3]), '#ffffff', T));
+  for (const s of [-1, 1]) q.push(jihoz(sirt(2, 24, (u, v) => { const yy = y(v), [x, a, z] = nuqta(ERKAK, s * (och(yy) + (u - .5) * .15 * s), yy, .0185, .35); return [x, a, z]; }), ZAR, M.zar));
+  q.push(jihoz(sirt(42, 1, (u, v) => { const b = ara(och(.42), PI2 - och(.42), u); return nuqta(ERKAK, b, ara(.418, .452, v), .0185, .35); }), ZAR, M.zar));
+  q.push(jihoz(sirt(16, 10, (u, v) => { const yy = ara(.8, 1.4, v); return nuqta(ERKAK, ara(-1.1, 1.1, u), yy, .002); }), OQ)); // koʻylak, yoqasida kashta
+  q.push(jihoz(sirt(2, 10, (u, v) => { const yy = ara(1.1, 1.392, v); return nuqta(ERKAK, ara(-.055, .055, u), yy, .006); }), ZAR, M.zar));
+  q.push(jihoz(sirt(40, 3, (u, v) => nuqta(ERKAK, (u - .5) * PI2, ara(.955, 1.03, v), .024 + .006 * Math.sin(v * Math.PI)), (u, v) => [u * 14, v * .9]), '#ffffff', M.atlas)); // belbogʻ
+  q.push(jihoz(new CylinderGeometry(.054, .064, .05, 16, 1, true).translate(0, 1.405, 0), OQ), jihoz(new CylinderGeometry(.049, .055, .1, 14, 1, true).translate(0, 1.44, 0), TERI));
+  oyoq(q, -1, .5, QORA); oyoq(q, 1, .5, QORA); return mergeGeometries(q);
+}
+/** Yeng boʻlagi: tepasi (0,0,0) da, pastga -y yoʻnalgan, uzunligi 1 ga teng (keyin choʻziladi) */
+export function yeng(r1, r2, keng = 0, jiyak = false) {
+  const q = [jihoz(sirt(14, 8, (u, v) => { const b = (u - .5) * PI2, k = Math.max(0, (v - .5) / .5), y = v < .5 ? ara(1, .06, v * 2) : .06 - .24 * Math.sin(k * Math.PI / 2), r = v < .5 ? ara(r2 + keng, r1, silliq(0, 1, v * 2)) : r1 * Math.cos(k * Math.PI / 2 * .98); return [Math.sin(b) * r, -y, Math.cos(b) * r]; }, (u, v) => [u * 3, v * 1.1]), '#ffffff', M.atlas)];
+  if (jiyak) q.push(jihoz(sirt(12, 1, (u, v) => { const b = (u - .5) * PI2, r = r2 + keng + .004; return [Math.sin(b) * r, -ara(1.004, .9, v), Math.cos(b) * r]; }), ZAR, M.zar));
   return mergeGeometries(q);
 }
+export const kaft = () => { const q = [jihoz(shar(.034, 0, -.045, 0, .62, 1.5, 1, 12), TERI), jihoz(new CylinderGeometry(.021, .024, .06, 10, 1, true).translate(0, .008, 0), TERI), jihoz(shar(.012, 0, -.03, .034, .9, 2, .9, 8).rotateX(-.25), TERI)]; return mergeGeometries(q); };
 
-const BY = .215, BR = .172; // bosh markazi (boʻyin tagidan) va radiusi
-/** Soch: shar, yuz tomoni bosh ichiga yashirinadi */
-function soch(tur) {
-  const chegara = { 0: [.5, .18, -.12, -.6], 1: [.42, .02, -.5, -.95], 2: [.44, .16, -.12, -.6], 3: [.46, .14, -.1, -.62] }[tur], g = new SphereGeometry(1, 38, 26), p = g.attributes.position, v = new Vector3();
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i); const a = Math.abs(Math.atan2(v.x, v.z)) / Math.PI, k = a * 3, j = Math.min(2, Math.floor(k));
-    let ch = ara(chegara[j], chegara[j + 1], silliq(0, 1, k - j)); if (tur === 2) ch -= .1 * silliq(-.2, .5, v.x) * (1 - a); if (tur === 1 && a < .2) ch += .1 * (1 - Math.abs(v.x) * 3);
-    let r = BR * ara(.88, 1.1, silliq(ch - .06, ch + .06, v.y)); if (v.y > .3 && (tur === 0 || tur === 2)) r += BR * .1 * silliq(.3, .9, v.y); if (tur === 2) r += BR * .07 * silliq(0, .7, v.y) * v.x;
-    p.setXYZ(i, v.x * r, v.y * r * 1.08 + BY, v.z * r);
-  }
-  g.computeVertexNormals(); const q = [boʻya(g, SOCH[tur])];
-  if (tur === 1) q.push(boʻya(sirt(20, 10, (u, w) => { const b = ara(.36, 1.64, u) * Math.PI, y = ara(.3, -.12, w), r = ara(.186, .2, Math.sin(w * 2.6)) - .05 * silliq(.8, 1, w); return [Math.sin(b) * r * .98, y, Math.cos(b) * r * .8 - .012]; }, false), SOCH[1]), boʻya(new SphereGeometry(.15, 14, 8).scale(1, .5, .6).translate(0, -.05, -.075), SOCH[1]));
-  if (tur === 3) q.push(boʻya(new SphereGeometry(.085, 14, 10).scale(1, .9, 1).translate(0, BY + BR * 1.08 + .05, -.02), SOCH[3]));
-  return q;
+// ── Bosh ── markazi (0, 0, 0) boʻyin ustida
+const EX = .102, EY = .134, EZ = .116, MY = .118;
+const yuz = (x, y) => Math.sqrt(Math.max(0, 1 - (x / EX) ** 2 - ((y - MY) / EY) ** 2)) * EZ;
+function doppi(q, qiya) {
+  const p = (b, k) => { const n = 3.4, c = Math.cos(b), s = Math.sin(b), r = (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n); return [s * r * k, c * r * k]; }, g = [];
+  g.push(jihoz(sirt(36, 4, (u, v) => { const [x, z] = p((u - .5) * PI2 + Math.PI / 4, ara(.107, .094, v)); return [x, v * .064, z * 1.06]; }, (u, v) => [u * 4, v]), '#ffffff', M.doppi));
+  g.push(jihoz(sirt(36, 4, (u, v) => { const k = ara(.094, 0, v), [x, z] = p((u - .5) * PI2 + Math.PI / 4, k), qir = Math.abs(Math.sin((u * 4 % 1) * Math.PI)); return [x, .064 + .03 * Math.sin(v * Math.PI / 2) - .01 * qir * Math.sin(v * Math.PI), z * 1.06]; }, (u, v) => [u * 4, 1 + v]), '#ffffff', M.doppi));
+  g.forEach(o => q.push(o.rotateZ(qiya).rotateX(-.16).translate(0, .194, -.012)));
 }
-/** Bosh: markaz — boʻyin tagi, shuning uchun u oʻz oʻqida buriladi */
+/** tur: 0 kokilli + doʻppi, 1 yoyilgan uzun soch, 2 orqaga turmaklangan; 3 erkak + doʻppi, 4 erkak doʻppisiz, 5 erkak, yon fariq */
 export function boshShakli(tur) {
-  const z = (x, y) => Math.sqrt(Math.max(0, 1 - (x / BR) ** 2 - ((y - BY) / BR / 1.06) ** 2)) * BR, q = [boʻya(new CylinderGeometry(.056, .062, .14, 12, 1, true).translate(0, .03, 0), '#dc9d80'), boʻya(new SphereGeometry(BR, 24, 18).scale(1, 1.06, 1).translate(0, BY, 0), TERI)];
-  for (const s of [-1, 1]) {
-    q.push(boʻya(new SphereGeometry(.0185, 10, 8).scale(1, 1.25, .5).translate(s * .062, .232, z(.062, .232) - .001), '#2b0f0c'), boʻya(new SphereGeometry(.0058, 6, 5).translate(s * .062 + .006, .241, z(.062, .241) + .008), '#ffffff'),
-      boʻya(new BoxGeometry(.046, .009, .012).rotateZ(-s * .12).translate(s * .062, .278, z(.062, .278) - .002), SOCH[tur]), boʻya(new SphereGeometry(.03, 10, 6).scale(1, .72, .22).translate(s * .1, .178, z(.1, .178) - .004), '#f0a792'));
-    if (tur !== 1) q.push(boʻya(new SphereGeometry(.032, 10, 8).scale(.5, 1, .8).translate(s * BR * .985, .208, -.004), '#e6a88a'));
-  }
-  q.push(boʻya(new TorusGeometry(.046, .0052, 5, 12, 1.5).rotateZ(-Math.PI / 2 - .75).translate(0, .178, 0).rotateX(.05).translate(0, 0, z(0, .137) - .004), '#8a2a34'));
-  q.push(boʻya(new SphereGeometry(.019, 10, 8).scale(1, .85, .9).translate(0, .196, BR + .003), '#e6a88a'), ...soch(tur));
-  return mergeGeometries(q);
-}
-export const OGʻIZ = new Vector3(0, .137, Math.sqrt(1 - ((.137 - BY) / BR / 1.06) ** 2) * BR - .002);
-export const ogʻizShakli = () => new SphereGeometry(.034, 14, 10).scale(1, 1, .3);
+  const ayol = tur < 3, q = [], g = new SphereGeometry(1, 24, 18), p = g.attributes.position, v = new Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const past = silliq(0, -1, v.y), k = 1 - past * (ayol ? .27 : .19) * (1 - .25 * Math.max(0, v.z)); p.setXYZ(i, v.x * EX * k, v.y * EY + MY, v.z * EZ * (1 - past * .12)); } g.computeVertexNormals(); q.push(jihoz(g, TERI));
+  // soch
+  const chek = { 0: [.42, .3, -.35, -.75], 1: [.5, .1, -.9, -1.1], 2: [.5, .24, -.2, -.72], 3: [.4, .22, -.05, -.62], 4: [.56, .4, .02, -.62], 5: [.53, .42, .02, -.62] }[tur];
+  q.push(jihoz(sirt(40, 11, (u, w) => {
+    const b = (u - .5) * PI2, sx = Math.sin(b), cz = Math.cos(b), a = Math.abs(b) / Math.PI * 3, j = Math.min(2, Math.floor(a)); let ch = ara(chek[j], chek[j + 1], silliq(0, 1, a - j));
+    if (tur < 2) ch += .2 * (1 - silliq(0, .32, Math.abs(sx))) * silliq(0, .4, cz); if (tur === 5) ch -= .1 * silliq(-.5, .5, sx) * silliq(0, .4, cz);
+    const t = Math.acos(Math.max(-1, Math.min(.98, ch))) * (w < .85 ? w / .85 * .97 : ara(.97, 1, (w - .85) / .15)), y = Math.cos(t), h = Math.sin(t); let k = 1.07;
+    if (tur >= 4) k += silliq(.18, .62, y) * (.07 + (tur === 5 ? .05 * sx + .03 * cz * h : .06 * silliq(-.1, .9, cz * h))); if (tur === 2) k += .02 * silliq(.2, 1, y); k = ara(k, .97, silliq(.86, 1, w));
+    return [sx * h * EX * k * 1.02, y * EY * k + MY, cz * h * EZ * k - .004];
+  }), SOCH));
 
-/** Oltin nota: xorchilar ustidan uchadi */
-export function notaShakli() {
-  const o = [new SphereGeometry(.07, 12, 8).applyMatrix4(new Matrix4().makeScale(1.25, .85, .5)).rotateZ(.35), new BoxGeometry(.022, .36, .022).translate(.074, .19, 0), new BoxGeometry(.13, .05, .02).rotateZ(-.5).translate(.125, .335, 0)];
-  o.forEach(g => boʻya(g, OLTIN)); return mergeGeometries(o);
+  if (tur === 1) q.push(jihoz(sirt(26, 12, (u, w) => { const b = ara(.42, 1.58, u) * Math.PI, y = ara(.13, -.24, w), k = ara(.112, .118, w) + .008 * Math.sin(u * 30) * w; return [Math.sin(b) * k * ara(1, 1.12, w), y, Math.cos(b) * k * .92 - .012 - .02 * w]; }), SOCH), jihoz(shar(.1, 0, -.1, -.045, 1.05, 1.35, .72), SOCH));
+  if (tur === 0) { for (const t of [-1, 1]) { for (let i = 0; i < 9; i++) q.push(jihoz(shar(.0235 - i * .0011, t * (.088 + .012 * Math.sin(i * .5)), .03 - i * .038, ara(-.01, .098, silliq(0, 5, i)), 1, 1.15, .9, 8), SOCH)); q.push(jihoz(shar(.013, t * .092, -.315, .1, 1, 1.5, 1, 8), ZAR, M.zar)); } }
+  if (tur === 2) q.push(jihoz(shar(.062, 0, .1, -.135, 1.1, 1, .8, 14), SOCH), jihoz(new TorusGeometry(.05, .008, 6, 20).translate(0, .1, -.112), ZAR, M.zar));
+  if (tur === 0) doppi(q, 0); if (tur === 3) doppi(q, .05);
+  for (const t of [-1, 1]) {
+    const x = .0395, y = .112, z = yuz(x, y); // koʻz
+    q.push(jihoz(shar(.0142, t * x, y, z - .0035, 1.18, .74, .42, 10), '#fffaf4'), jihoz(shar(.0092, t * x, y, z + .0008, 1, 1, .4, 10), '#2a130d'));
+    q.push(jihoz(sirt(8, 1, (u, w) => { const xx = ara(-.0185, .021, u) * t, b = .0085 * Math.sin(Math.min(1, u * 1.05) * Math.PI) + (u > .8 ? .002 : 0) + ara(-.0014, ayol ? .0032 : .0018, w) * (.4 + u); return [t * x + xx, y + b, yuz(x + Math.abs(xx) * (xx * t > 0 ? 1 : -1), y + b) + .0032]; }).toNonIndexed(), '#1a0c0a'));
+    q.push(jihoz(sirt(8, 1, (u, w) => { const xx = ara(-.021, .026, u), b = .012 * Math.sin((u * .8 + .1) * Math.PI) + ara(-.0028, .0028, w) * (1.15 - u * .8); return [t * (x + xx), .134 + b, yuz(x + xx, .134 + b) + .0024]; }), SOCH));
+    if (tur !== 1) { q.push(jihoz(shar(.019, t * EX * .985, .1, -.006, .42, 1.15, .72, 10), '#dc9b76')); if (ayol) q.push(jihoz(shar(.0085, t * EX * 1.02, .066, .004, 1, 1.9, 1, 8), ZAR, M.zar)); }
+  }
+  // burun
+  q.push(jihoz(sirt(8, 8, (u, w) => { const b = (u - .5) * Math.PI, y = ara(.066, .118, w), h = .0215 * (1 - w) ** 1.15 * silliq(-.12, .12, w) + .003, e = ara(.0125, .005, w); return [Math.sin(b) * e, y, yuz(0, y) + Math.cos(b) * h - .002]; }), '#e4a37c'));
+  return mergeGeometries(q.map(o => o.index ? o : tartib(o)));
 }
+const tartib = g => { g.setIndex([...Array(g.attributes.position.count).keys()]); return g; };
+/** Lab: yopiq holatda ingichka, kuylaganda ochiladi */
+export const OGʻIZ = new Vector3(0, .036, .0915);
+const kul = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / .0225; p.setY(i, p.getY(i) + .0105 * x * x); } return g; };
+export const ogʻizShakli = () => mergeGeometries([jihoz(kul(shar(.0235, 0, 0, 0, 1, .86, .3, 16)), '#bd4a52'), jihoz(kul(shar(.0165, 0, 0, .004, 1, .9, .24, 14)), '#4a0d18'), jihoz(kul(shar(.013, 0, .0075, .0056, 1, .42, .2, 10)), '#fff6ee')]);
+/** Doira: bitta xorchining qoʻlida */
+export const doira = () => mergeGeometries([jihoz(new CylinderGeometry(.19, .19, .008, 36).rotateX(Math.PI / 2), '#f0dcb8'), jihoz(new TorusGeometry(.19, .014, 8, 40), '#7a3a1a'), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => jihoz(new TorusGeometry(.011, .003, 5, 10).translate(Math.cos(i / 8 * PI2) * .168, Math.sin(i / 8 * PI2) * .168, -.02), ZAR, M.zar))]);

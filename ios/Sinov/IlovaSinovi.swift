@@ -71,6 +71,6 @@ final class IlovaSinovi: XCTestCase {
         XCTAssertNotNil(Manba.fayl(URL(string: "yxilova://xor/ilova/")!))
         XCTAssertNil(Manba.fayl(URL(string: "yxilova://xor/yoq.js")!))
         XCTAssertTrue(UIColor(hex: "#ffffff")!.yorug)
-        XCTAssertFalse(UIColor(hex: "#520a1e")!.yorug)
+        XCTAssertFalse(UIColor(hex: "#02262a")!.yorug)
     }
 }

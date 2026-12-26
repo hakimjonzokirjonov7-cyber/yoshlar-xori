@@ -1,4 +1,4 @@
-// Ulashish rasmi (1200x630): sayt sahnasidan
-import { createRequire } from 'module'; import { server } from './server.mjs';
-const { chromium } = createRequire(import.meta.url)('playwright'); await new Promise(r => server.listen(0, r)); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto(`http://localhost:${server.address().port}/`);
-await p.addStyleTag({ content: '.tepa nav,.supa{visibility:hidden}.supa{height:0;padding:0!important}.tepa .gajim{height:52px!important}.sahna h1{font-size:178px!important;padding-top:78px!important}.xg>span{width:84px!important}.xor{width:880px!important}' }); await p.waitForTimeout(3800); await p.screenshot({ path: 'web/rasm/ulashish.png' }); await b.close(); server.close();
+// Ulashish rasmi (1200x630): havola yuborilganda koʻrinadi
+import { createRequire } from 'module'; import { server } from './server.mjs'; import { poster, mato } from './poster.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright'); await new Promise(r => server.listen(0, r)); const U = `http://localhost:${server.address().port}/`, b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+await poster(b, U)(1200, 630, `${mato('tun', 1.5, 'left:0;top:0;width:1200px;height:630px')}<h1 style="position:absolute;left:0;right:0;top:34px;text-align:center;font-size:186px">Yoshlar</h1><img src="${U}rasm/jamoa.webp" style="position:absolute;left:70px;top:8px;width:1060px"><h1 style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:122px">Milliy Xori</h1>`, 'web/rasm/ulashish.png'); await b.close(); server.close();

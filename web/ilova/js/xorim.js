@@ -6,7 +6,7 @@ import { bosqich } from './bosqich.js';
 
 /** 17 xorchi ikki qatorda; son — nechtasi yoritilgan */
 export function xorSahnasi(son) {
-  const kat = XOR.map((x, i) => h('span', { class: 'xk' + (i < son ? ' yoniq' : ''), html: xorchi(x.tur, i) }));
+  const kat = XOR.map((x, i) => h('span', { class: 'xk' + (i < son ? ' yoniq' : ''), html: xorchi(x.n) }));
   return h('div', { class: 'xorim', role: 'img', 'aria-label': `Xoringizda ${son} xorchi bor, jami ${XORSONI}` },
     h('div', { class: 'xq orqa' }, kat.slice(9)), h('div', { class: 'xq' }, kat.slice(0, 9)));
 }

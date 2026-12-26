@@ -6,7 +6,7 @@ import { mikrofonXatosi } from '../../umumiy/eshit.js';
 import { xorchi } from '../../umumiy/xorchi.js';
 import { Yozgich, aralashtir, daraja, wav, hammasi, qoʻy, oʻchir } from './qatlam-audio.js';
 
-const NOM = { soprano: 'Soprano', alt: 'Alt', tenor: 'Tenor', bas: 'Bas' }, TARTIB = ['bas', 'tenor', 'alt', 'soprano'], TUR = { soprano: 1, alt: 3, tenor: 0, bas: 2 };
+const NOM = { soprano: 'Soprano', alt: 'Alt', tenor: 'Tenor', bas: 'Bas' }, TARTIB = ['bas', 'tenor', 'alt', 'soprano'], ODAM = { soprano: 1, alt: 6, tenor: 9, bas: 14 };
 const QADAM = 1.9, UZ = QADAM * KUY.length, DUM = .7, SANOQ = QADAM / 2, CHEGARA = { erkak: [43, 64], ayol: [55, 76] };
 
 /** Ovoz yoʻlini kuylovchining oʻz balandligiga oktavalab koʻchiradi */
@@ -35,7 +35,7 @@ export default function (el) {
     const yugur = h('i', {}), kechYozuv = h('output', { for: 'ql-kech' }, `${Math.round(kech() * 1000)} ms`);
     for (const o of ['soprano', 'alt', 'tenor', 'bas']) {
       const y = yoʻl.has(o);
-      qat[o] = h('li', { class: 'ql-q' }, h('span', { class: 'ql-x', html: xorchi(TUR[o], TARTIB.indexOf(o)) }), h('span', { class: 'qm' }, h('b', {}, NOM[o]), h('small', {}, y ? 'Yozilgan' : o === keyingi ? (bor.length ? 'Navbat shunda' : 'Shundan boshlang') : 'Hali yozilmagan')),
+      qat[o] = h('li', { class: 'ql-q' }, h('span', { class: 'ql-x', html: xorchi(ODAM[o]) }), h('span', { class: 'qm' }, h('b', {}, NOM[o]), h('small', {}, y ? 'Yozilgan' : o === keyingi ? (bor.length ? 'Navbat shunda' : 'Shundan boshlang') : 'Hali yozilmagan')),
         y && h('button', { type: 'button', class: 'dumaloq', 'aria-pressed': String(jim.has(o)), 'aria-label': `${NOM[o]}: ovozini oʻchirib turish`, onclick: e => { jim.has(o) ? jim.delete(o) : jim.add(o); e.currentTarget.setAttribute('aria-pressed', String(jim.has(o))); if (chal) chal.kuchlar[o].gain.setTargetAtTime(jim.has(o) ? 0 : 1, audio().currentTime, .03); tebran(); chiz(); } }, ikon('karnay')),
         h('button', { type: 'button', class: 'ql-yoz', 'aria-label': `${NOM[o]}: ${y ? 'qayta yozish' : 'yozish'}`, onclick: () => yoz(o) }, h('i', {})));
     }
