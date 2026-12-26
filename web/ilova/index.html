@@ -21,6 +21,7 @@
 <script>try{var t=JSON.parse(localStorage.getItem('yoshlar-xori')||'{}').soz;if(t&&t.mavzu&&t.mavzu!=='tizim')document.documentElement.dataset.mavzu=t.mavzu}catch(e){}
 // Eski telefonlar: yetishmagan ikki usul va ilova ochilmasa sababini aytish
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.lastChild)this.removeChild(this.lastChild);this.append.apply(this,arguments)};
+(function(d){var e=d.createElement('div'),b=d.documentElement;e.style.cssText='display:flex;flex-direction:column;gap:1px;position:absolute;visibility:hidden';e.appendChild(d.createElement('i'));e.appendChild(d.createElement('i'));b.appendChild(e);var bor=e.scrollHeight===1&&!window.__gapsiz;b.removeChild(e);if(bor)return;b.className+=' gapsiz';var l=d.createElement('link');l.rel='stylesheet';l.href='eski.css';d.head.appendChild(l)})(document);
 if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};
 setTimeout(function(){var j=document.getElementById('joy'),p=document.getElementById('parda');if(!j||j.firstChild)return;if(p)p.parentNode.removeChild(p);j.innerHTML='<div class="ochilmadi"><h1>Ilova ochilmadi</h1><p>'+(/Android/.test(navigator.userAgent)?'Play Marketʼda «Android System WebView» va «Chrome» ni yangilang, keyin ilovani qayta oching.':'Telefon dasturini yangilang, keyin ilovani qayta oching.')+'</p><button type="button" class="tugma" onclick="location.reload()">Qayta ochish</button></div>'},9000)</script>
 </head>

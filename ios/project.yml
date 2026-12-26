@@ -1,4 +1,4 @@
-# Xcode loyihasi shu fayldan yaratiladi: cd ios && xcodegen
+# Xcode loyihasi shu fayldan yaratiladi: ios/xcodegen.sh
 name: YoshlarXori
 options:
   bundleIdPrefix: uz.yoshlarxori

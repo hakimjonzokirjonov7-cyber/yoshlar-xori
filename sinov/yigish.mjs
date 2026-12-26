@@ -3,6 +3,14 @@
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
 const I = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), W = path.join(I, 'web');
 const kez = d => fs.readdirSync(path.join(W, d), { withFileTypes: true }).flatMap(x => x.isDirectory() ? kez(`${d}/${x.name}`) : [`${d}/${x.name}`]);
+// Eski WebView (84 dan past) flex ichidagi «gap» ni bilmaydi: oʻrniga chet masofalar. Faylni faqat oʻsha telefonlar yuklaydi
+const uslub = fs.readFileSync(path.join(W, 'ilova/ilova.css'), 'utf8').replace(/\/\*[^]*?\*\//g, ''), eski = [], flex = new Map();
+for (const [, tanlov, q] of uslub.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+  const g = q.match(/(?:^|;)gap:([^;]+)/)?.[1].trim().split(/\s+/), t = tanlov.trim(); if (/display:(inline-)?flex/.test(q)) flex.set(t, q); if (!g || !/display:(inline-)?flex/.test(q)) continue;
+  const [qator, ustun] = [g[0], g[1] || g[0]], x = t.split(',').map(s => `.gapsiz ${s.trim()}>*`);
+  eski.push(/flex-direction:column/.test(q) ? `${x.map(s => s + '+*').join()}{margin-top:${qator}}` : /flex-wrap:wrap/.test(q) ? `${x.join()}{margin:0 ${ustun} ${qator} 0}` : `${x.map(s => s + '+*').join()}{margin-left:${ustun}}`);
+}
+fs.writeFileSync(path.join(W, 'ilova/eski.css'), '/* Bu fayl oʻzi yaratiladi: node sinov/yigish.mjs */\n' + eski.join('\n') + '\n');
 const oflayn = [...kez('ilova').filter(f => f !== 'ilova/sw.js'), ...kez('umumiy').filter(f => !/gsap|OFL/.test(f)), 'kontent/malumot.json', 'maxfiylik.html', ...kez('rasm').filter(f => /belgi-/.test(f))].sort();
 for (const f of oflayn) if (f.endsWith('.js') && /\|\|=|\?\?=|&&=/.test(fs.readFileSync(path.join(W, f), 'utf8'))) throw new Error(f + ': eski telefonlar tushunmaydigan yozuv (||=, ??=, &&=)');
 const versiya = crypto.createHash('sha256').update(oflayn.map(f => f + crypto.createHash('sha256').update(fs.readFileSync(path.join(W, f))).digest('hex')).join()).digest('hex').slice(0, 10);
