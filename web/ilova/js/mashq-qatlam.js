@@ -1,7 +1,7 @@
 // «Bir oʻzim xor»: toʻrt ovozni birma-bir oʻzingiz kuylaysiz, ilova ularni birlashtiradi
 import { h, tugma, ikon, X, saqla, tebran, xabar, ekranYoniq, faylUlash, bajardi } from './asos.js';
 import { bosqich } from './bosqich.js';
-import { audio, chiqishga, xorOvozi, urish, nota, KUY, OVOZLAR } from '../../umumiy/tovush.js';
+import { audio, audioBormi, chiqishga, xorOvozi, urish, nota, KUY, OVOZLAR } from '../../umumiy/tovush.js';
 import { mikrofonXatosi } from '../../umumiy/eshit.js';
 import { xorchi } from '../../umumiy/xorchi.js';
 import { Yozgich, aralashtir, daraja, wav, hammasi, qoʻy, oʻchir } from './qatlam-audio.js';
@@ -19,7 +19,7 @@ export function yoʻlNotalari(ovoz, [p, b]) {
 export default function (el) {
   const S = X.qatlam; let yoʻl = new Map(), jim = new Set(), chal = null, yz = null, raf = 0, tirik = true, ovozlar = [], soat = [];
   const chegara = () => X.ovoz ? [X.ovoz.past, X.ovoz.baland] : CHEGARA[S.kim || 'erkak'];
-  const kech = () => { if (Number.isFinite(S.kech)) return S.kech / 1000; const c = audio(); return Math.min(.3, (c.outputLatency || .02) + (c.baseLatency || .01) + .02); };
+  const kech = () => { if (Number.isFinite(S.kech)) return S.kech / 1000; const c = audioBormi(); return Math.min(.3, (c?.outputLatency || .02) + (c?.baseLatency || .01) + .02); };
   const kut = (ms, f) => soat.push(setTimeout(f, ms));
   const toʻxta = () => { cancelAnimationFrame(raf); soat.forEach(clearTimeout); soat = []; chal?.uz(); chal = null; ovozlar.forEach(o => o.toʻxta(.1)); ovozlar = []; yz?.yop(); yz = null; ekranYoniq(false); };
 

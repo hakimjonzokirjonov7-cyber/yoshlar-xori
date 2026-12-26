@@ -1,6 +1,6 @@
 // Yoʻnaltirgich va umumiy koʻrinish
 import { h, ikon, X, saqla, xabar, ilovami, doʻkon, kopirik, kam } from './asos.js';
-import { notaTili, a4 } from '../../umumiy/tovush.js';
+import { notaTili, a4, uxlat } from '../../umumiy/tovush.js';
 import { yukla } from '../../umumiy/malumot.js';
 import * as sahifa from './sahifalar.js';
 import { MASHQLAR } from './mashqlar.js';
@@ -42,7 +42,7 @@ let tozala = null, navbat = 0, oldingi = '';
 async function chiz(qayta) {
   const n = ++navbat, [a, b] = yoʻl(), id = BOʻLIM.some(x => x[0] === a) ? a : 'uy';
   await malumot; if (n !== navbat) return;
-  try { tozala?.(); } catch (e) { console.error(e); } tozala = null;
+  try { tozala?.(); } catch (e) { console.error(e); } tozala = null; if (!qayta) uxlat();
   const mashq = a === 'mashq' && b ? MASHQLAR.find(x => x.id === b) : null;
   const ekran = h('section', { class: 'ekran' + (mashq ? ' ichki ' + (mashq.rang || '') : ' s-' + id) });
   document.body.classList.toggle('ichkarida', !!mashq || !!b);

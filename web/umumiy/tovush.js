@@ -1,10 +1,11 @@
 // Tovush dvigateli: hammasi Web Audio bilan shu yerda sintez qilinadi, audio fayl yoʻq.
-let ctx, chiqish, shovqin, balandlik = 0.9;
+let ctx, chiqish, shovqin, balandlik = 0.9, uyqu;
 
 /** iPhone: jim rejim tugmasi yoqilgan boʻlsa ham ohang eshitilsin; mikrofon paytida ikkalasi birga */
 export function ovozRejimi(r) { try { if (navigator.audioSession) navigator.audioSession.type = r; } catch {} }
 
 export function audio() {
+  clearTimeout(uyqu);
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) throw new Error('audio-yoq');
@@ -25,6 +26,8 @@ export function audio() {
   return ctx;
 }
 export const audioBormi = () => ctx;
+/** Mashqdan chiqilganda: oxirgi ovoz tinsin, keyin tizim uxlaydi. Fondagi musiqa va batareya tinch qoladi */
+export function uxlat() { clearTimeout(uyqu); if (ctx) uyqu = setTimeout(() => ctx.suspend().catch(() => {}), 5000); }
 export const chiqishga = () => { audio(); return chiqish; };
 export function balandlikQoʻy(v) { balandlik = v; if (chiqish) chiqish.gain.setTargetAtTime(v, ctx.currentTime, .02); }
 

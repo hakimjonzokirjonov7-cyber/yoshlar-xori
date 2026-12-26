@@ -42,6 +42,13 @@ const T = {
   async karta() { // ovoz natijasi rasmi
     const p = await och('uy', {}); const r = await p.evaluate(async () => { const { ovozKartasi } = await import('/ilova/js/ovoz-kartasi.js'); const O = []; for (const [tur, past, baland] of [['bas', 40, 62], ['soprano', 59, 81]]) { const [b, nom] = await ovozKartasi({ tur, past, baland }); const i = await createImageBitmap(b); O.push([i.width, i.height, b.type, nom, b.size > 50000]); } return O; }); for (const x of r) { assert.deepEqual(x.slice(0, 3), [1080, 1920, 'image/png']); assert.match(x[3], /^ovozim-\d{4}-\d\d-\d\d\.png$/); assert.ok(x[4]); } toza(p); await p.context().close();
   },
+  async jimlik() { // bosilmaguncha ovoz tizimi yoqilmaydi, mashqdan chiqqach uxlaydi: telefondagi musiqa toʻxtab qolmasin
+    const p = await och('uy', { init: () => { window.__ctx = []; const A = AudioContext; window.AudioContext = class extends A { constructor(...a) { super(...a); __ctx.push(this); } }; } }), hol = () => p.evaluate(() => __ctx.map(c => c.state));
+    for (const y of [...SAHIFA, ...MASHQ.map(m => 'mashq/' + m)]) { await p.evaluate(y => { location.hash = '#/' + y; }, y); await p.waitForTimeout(250); assert.deepEqual(await hol(), [], y + ' ochilishi bilan ovoz yoqildi'); }
+    await p.evaluate(() => { location.hash = '#/mashq/pianino'; }); const kam = p.getByRole('button', { name: /Kamerton/ }); await kam.click(); await p.waitForTimeout(300); assert.deepEqual(await hol(), ['running']); await kam.click();
+    await p.evaluate(() => { location.hash = '#/uy'; }); await p.waitForFunction(() => __ctx[0].state === 'suspended', null, { timeout: 8000 });
+    await p.evaluate(() => { location.hash = '#/mashq/pianino'; __cho = 0; }); await kam.click(); await p.waitForTimeout(7000); assert.deepEqual(await hol(), ['running'], 'chalib turganda uxlab qoldi'); assert.ok(await p.evaluate(() => __cho) > .05, 'uygʻongach ovoz chiqmadi'); toza(p);
+  },
   async parda() { // ochilganda parda chetga chiqadi va bosishga xalaqit bermaydi
     const p = await och('uy'); await p.locator('#pastki a').nth(1).click(); await p.waitForFunction(() => /Konsertlar/.test(document.querySelector('#joy').innerText)); await p.waitForFunction(() => !document.getElementById('parda'), null, { timeout: 3000 }); await p.context().close();
     const q = await och(null); await q.route('**/js/asosiy.js', r => r.abort()); await q.goto(U + 'ilova/'); await q.waitForFunction(() => getComputedStyle(document.getElementById('parda')).visibility === 'hidden', null, { timeout: 9000 }); await q.context().close();
