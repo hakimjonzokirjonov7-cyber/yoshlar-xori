@@ -19,7 +19,7 @@ targets:
     platform: iOS
     sources:
       - path: Ilova
-      - path: ../android/assets # ilova ichida ham «assets» papkasi boʻlib turadi
+      - path: veb # xcodegen.sh nusxalaydi
         type: folder
         buildPhase: resources
     dependencies:
@@ -60,7 +60,7 @@ targets:
     platform: iOS
     sources:
       - path: Vidjet
-      - path: ../android/assets/kontent/malumot.json
+      - path: veb/kontent/malumot.json
         buildPhase: resources
     info:
       path: Vidjet/Info.plist

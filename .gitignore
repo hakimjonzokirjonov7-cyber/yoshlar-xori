@@ -7,3 +7,4 @@ node_modules/
 ios/*.xcodeproj/
 ios/*/Info.plist
 dokon-rasm/
+ios/veb/

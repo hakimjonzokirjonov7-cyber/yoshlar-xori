@@ -15,7 +15,7 @@ final class Manba: NSObject, WKURLSchemeHandler {
 
     static func bizniki(_ u: URL?) -> Bool { u?.scheme == sxema && u?.host == xost }
 
-    static func fayl(_ u: URL, ildiz: URL = Bundle.main.bundleURL.appendingPathComponent("assets")) -> URL? {
+    static func fayl(_ u: URL, ildiz: URL = Bundle.main.bundleURL.appendingPathComponent("veb")) -> URL? {
         var y = u.path
         if y.isEmpty || y.hasSuffix("/") { y += "index.html" }
         guard !y.contains("..") else { return nil }

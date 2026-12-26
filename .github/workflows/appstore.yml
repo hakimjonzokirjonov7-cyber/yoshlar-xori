@@ -17,7 +17,9 @@ jobs:
         run: |
           for x in KALIT KALIT_ID BERUVCHI JAMOA; do [ -n "${!x}" ] || { echo "::error::$x kiritilmagan, dokon/chiqarish.md ga qarang"; exit 1; }; done
           umask 077; mkdir -p ~/k; printf '%s' "$KALIT" > ~/k/kalit.p8
-      - run: node sinov/yigish.mjs && ios/xcodegen.sh
+      - run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1); [ -z "$X" ] || sudo xcode-select -s "$X"
+          xcodebuild -version && node sinov/yigish.mjs && ios/xcodegen.sh
       - name: Arxiv
         run: xcodebuild archive -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination 'generic/platform=iOS' -archivePath /tmp/yx.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((100 + GITHUB_RUN_NUMBER)) -quiet
       - name: Imzolash va yuborish

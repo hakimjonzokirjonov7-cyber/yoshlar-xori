@@ -6,4 +6,5 @@ if ! command -v xcodegen >/dev/null; then
   echo "fb55d430229e0c00c4c354e682f2ac86f413f28468fbf83cd8b85d0a703a0fdb  $T/x.zip" | shasum -a 256 -c - >/dev/null
   unzip -q "$T/x.zip" -d "$T"; PATH="$T/xcodegen/bin:$PATH"
 fi
+rm -rf veb; cp -R ../android/assets veb # sahifalar (avval: node sinov/yigish.mjs)
 xcodegen
