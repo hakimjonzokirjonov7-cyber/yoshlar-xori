@@ -1,9 +1,11 @@
 # Yoshlar Xori: ommaviy ilova va sayt
 
-- `web/` — sayt, `web/ilova/` — ilova (brauzerda ham, Android’da ham shu)
+- `web/` — sayt, `web/ilova/` — ilova (brauzerda, Android va iPhone’da ham shu)
 - `web/kontent/malumot.json` — **hamma maʼlumot shu yerda**. Konsert, aloqa, rasm qoʻshish uchun faqat shu fayl oʻzgaradi
 - `web/yuklash/Yoshlar-Xori.apk` — Android ilova
-- `android/` — APK manbasi, `sinov/` — sinovlar
+- `android/` — Android ilova manbasi (APK va Google Play uchun AAB), `ios/` — iPhone ilovasi va vidjet
+- `dokon/` — App Store va Google Play uchun matnlar, anketa javoblari, qadamlar
+- `sinov/` — sinovlar
 
 Server yoʻq, hisob ochish yoʻq, foydalanuvchi haqida hech narsa yigʻilmaydi.
 
@@ -48,7 +50,10 @@ GitHub’da `main` ga yozilsa, sayt oʻzi yangilanadi (Settings → Pages → So
 node sinov/server.mjs 8123        # kompyuterda ochish: http://localhost:8123
 node sinov/ilova-sinov.mjs        # ilova sinovlari (Playwright kerak)
 node sinov/sayt-sinov.mjs         # sayt sinovlari
-KUTUBXONA=android.jar D8=r8.jar KOD=2 android/yigish.sh   # yangi APK, KOD har safar oshadi
+node sinov/dokon.mjs dokon-rasm     # doʻkon sahifasi rasmlari
+KUTUBXONA=android.jar D8=r8.jar BUNDLETOOL=bundletool.jar android/yigish.sh   # APK va AAB
 ```
+
+GitHub Actions har oʻzgarishda ilovani Android 11, 14, 16 emulyatorida va iPhone simulyatorida ochib tekshiradi.
 
 APK kaliti (`android/kalit/`) GitHub’ga tushmaydi. **Kalit yoʻqolsa, oʻrnatilgan ilovani yangilab boʻlmaydi.**

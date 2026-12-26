@@ -1,0 +1,30 @@
+# iPhone ilovasini imzolab, App Store Connect ga yuboradi. Kerakli maxfiy kalitlar: dokon/chiqarish.md
+name: App Store ga yuborish
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  yubor:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      KALIT: ${{ secrets.ASC_KEY }}
+      KALIT_ID: ${{ secrets.ASC_KEY_ID }}
+      BERUVCHI: ${{ secrets.ASC_ISSUER_ID }}
+      JAMOA: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Kalitlar bormi
+        run: |
+          for x in KALIT KALIT_ID BERUVCHI JAMOA; do [ -n "${!x}" ] || { echo "::error::$x kiritilmagan, dokon/chiqarish.md ga qarang"; exit 1; }; done
+          umask 077; mkdir -p ~/k; printf '%s' "$KALIT" > ~/k/kalit.p8
+      - run: node sinov/yigish.mjs && brew install --quiet xcodegen && cd ios && xcodegen
+      - name: Arxiv
+        run: xcodebuild archive -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination 'generic/platform=iOS' -archivePath /tmp/yx.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((100 + GITHUB_RUN_NUMBER)) -quiet
+      - name: Imzolash va yuborish
+        run: |
+          cat > /tmp/chiqish.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$JAMOA</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath /tmp/yx.xcarchive -exportPath /tmp/yx -exportOptionsPlist /tmp/chiqish.plist -allowProvisioningUpdates -authenticationKeyPath ~/k/kalit.p8 -authenticationKeyID "$KALIT_ID" -authenticationKeyIssuerID "$BERUVCHI"
+      - if: always()
+        run: rm -rf ~/k

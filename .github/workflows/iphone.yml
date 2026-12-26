@@ -4,7 +4,7 @@ on:
   push: { branches: [main, dokon], paths: ['ios/**', 'web/**', 'sinov/yigish.mjs', '.github/workflows/iphone.yml'] }
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "iphone-${{ github.sha }}", cancel-in-progress: true }
 jobs:
   sinov:
     runs-on: macos-latest

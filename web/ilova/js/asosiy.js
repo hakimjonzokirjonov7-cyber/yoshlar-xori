@@ -10,6 +10,7 @@ const joy = document.getElementById('joy'), pastki = document.getElementById('pa
 
 /** Telefon holat satri va pastki yoʻl rangi ochiq ekranga moslashadi */
 function rangla() {
+  if (!joy.firstElementChild) return; // hali ekran yoʻq: parda toʻq rangda
   const f = e => { const m = e && getComputedStyle(e).backgroundColor.match(/[\d.]+/g); return m && +(m[3] ?? 1) ? '#' + m.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, '0')).join('') : null; };
   const ichki = joy.querySelector('.ichki'), tag = f(document.body) || '#ffffff', ust = joy.querySelector('.sahna') ? '#520a1e' : f(ichki || joy.querySelector('.bosh.qizil')) || tag, past = f(ichki) || tag;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', ust); try { kopirik?.rang?.(ust, past); } catch {}

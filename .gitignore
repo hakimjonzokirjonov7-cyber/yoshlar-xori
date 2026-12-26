@@ -6,3 +6,4 @@ node_modules/
 *.d/
 ios/*.xcodeproj/
 ios/*/Info.plist
+dokon-rasm/

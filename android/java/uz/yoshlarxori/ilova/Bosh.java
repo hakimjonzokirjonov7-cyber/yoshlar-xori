@@ -138,6 +138,15 @@ public class Bosh extends Activity {
         if (veb != null) veb.getSettings().setTextZoom(kattalik(c));
     }
 
+    private String ustRang, pastRang;
+
+    /** Ochilish ekrani yopilayotganda berilgan rang yoʻqolib qolishi mumkin, shuning uchun oyna faollashganda qayta qoʻyiladi. */
+    @Override
+    public void onWindowFocusChanged(boolean faol) {
+        super.onWindowFocusChanged(faol);
+        if (faol && ustRang != null) rang(ustRang, pastRang);
+    }
+
     void rang(String ust, String past) {
         final int u, p;
         try {
@@ -146,6 +155,8 @@ public class Bosh extends Activity {
         } catch (RuntimeException e) {
             return;
         }
+        ustRang = ust;
+        pastRang = past;
         ustki.setBackgroundColor(u);
         pastki.setBackgroundColor(p);
         Window w = getWindow();

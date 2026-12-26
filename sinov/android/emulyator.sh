@@ -8,7 +8,9 @@ adb shell settings put system accelerometer_rotation 0
 matn() { adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; adb shell cat /sdcard/m.xml | grep -oE '(text|content-desc)="[^"]+"' | tr '\n' ' '; }
 kut() { for _ in $(seq 1 15); do m=$(matn); if echo "$m" | grep -q "$1"; then echo "OK  $2: «$1»"; return; fi; sleep 2; done; echo "XATO $2: «$1» topilmadi. ${m:0:400}"; xato=1; }
 adb logcat -c
-adb shell am start -W -n $P/.Bosh | grep -E "Status|TotalTime"; kut "Bugungi mashq" "bosh sahifa"; adb exec-out screencap -p > rasm/uy.png
+adb shell am start -W -n $P/.Bosh | grep -E "Status|TotalTime"; kut "Bugungi mashq" "bosh sahifa"; sleep 3; adb exec-out screencap -p > rasm/uy.png
+# toʻq fonda soat va batareya belgilari oq boʻlishi kerak
+och=$(convert rasm/uy.png -crop x50+0+20 +repage -colorspace Gray -format '%[fx:int(100*maxima)]' info: 2>/dev/null); if [ "${och:-0}" -ge 70 ]; then echo "OK  holat satri oʻqiladi: $och"; else echo "XATO holat satri koʻrinmaydi: $och"; xato=1; fi
 for x in "mashq/pianino|Kamerton" "mashq/metronom|Metronom" "konsert|Konsertlar" "mashq/qatlam|Hali yozilmagan" "jamoa|Videolar" "sozlama|Kundalik mashq eslatmasi" "mashq/sozlagich|Sozlagich"; do
   y=${x%%|*}; adb shell am start -a android.intent.action.VIEW -d "yoshlarxori://$y" -n $P/.Bosh >/dev/null; kut "${x##*|}" "$y"; sleep 1; adb exec-out screencap -p > "rasm/$(echo $y | tr / -).png"
 done
