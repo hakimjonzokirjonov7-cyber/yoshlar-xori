@@ -7,7 +7,8 @@ permissions: { contents: read }
 concurrency: { group: "iphone-${{ github.sha }}", cancel-in-progress: true }
 jobs:
   sinov:
-    runs-on: macos-latest
+    strategy: { fail-fast: false, matrix: { mac: [macos-15-intel, macos-latest] } } # biri band boʻlsa, ikkinchisi
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -41,4 +42,4 @@ jobs:
           for f in rasm/*.png; do echo "RASM $f"; base64 -b 3000 -i "$f"; echo "RASM-OXIR"; done
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: iphone-rasm, path: rasm, retention-days: 7 }
+        with: { name: 'iphone-rasm-${{ matrix.mac }}', path: rasm, retention-days: 7 }
