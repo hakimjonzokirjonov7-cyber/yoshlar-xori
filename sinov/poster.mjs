@@ -8,6 +8,6 @@ export function poster(b, U) {
   return async (w, h, html, f) => {
     const p = await b.newPage({ viewport: { width: w, height: h } }); await p.goto(U + 'maxfiylik.html'); await p.setContent(`${bosh}<div class="kv" style="width:${w}px;height:${h}px">${html}</div>`, { waitUntil: 'networkidle' });
     await p.evaluate(async U => { await document.fonts.load('800 90px "Yoshlar Katta"', 'Oʻ'); await document.fonts.ready; const { atlasYassi } = await import(U + 'atlas.js'); for (const k of document.querySelectorAll('[data-mato]')) { const w = k.clientWidth, h = k.clientHeight, a = atlasYassi(k), o = k.dataset.mato; if (!a) throw Error('WebGL yoʻq'); a.olcham(w, h, 1); a.chiz({ dan: o, ga: o, u: 1, kat: +k.dataset.kat }); const r = new Image(); r.src = k.toDataURL(); await r.decode(); r.style.cssText = k.style.cssText + `;width:${w}px;height:${h}px`; k.replaceWith(r); } }, U);
-    await p.waitForTimeout(120); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot({ path: f }); await p.close();
+    await p.waitForTimeout(120); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot(/jpg$/.test(f) ? { path: f, quality: 92 } : { path: f }); await p.close();
   };
 }
