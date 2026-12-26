@@ -11,7 +11,7 @@ final class IlovaSinovi: XCTestCase {
 
     private func js(_ k: String) async throws -> Any? { try await bosh.veb.callAsyncJavaScript(k, contentWorld: .page) }
 
-    private func kutish(_ k: String, _ s: Double = 15) async throws {
+    private func kutish(_ k: String, _ s: Double = 60) async throws {
         for _ in 0..<Int(s * 5) {
             if (try? await js("return !!(\(k))")) as? Bool == true { return }
             try await Task.sleep(nanoseconds: 200_000_000)

@@ -30,7 +30,10 @@ jobs:
         run: |
           set -o pipefail
           xcrun simctl boot "$QURILMA" || true; xcrun simctl bootstatus "$QURILMA" -b | tail -1
-          xcodebuild test-without-building -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$QURILMA" -derivedDataPath /tmp/dd > /tmp/s.txt 2>&1 || holat=$?
+          # Yangi yoqilgan simulyatorda WebKit sekin uygʻonadi: ilova bir marta ochib qoʻyiladi
+          xcrun simctl install "$QURILMA" /tmp/dd/Build/Products/Debug-iphonesimulator/YoshlarXori.app
+          xcrun simctl launch "$QURILMA" uz.yoshlarxori.ilova; sleep 60; xcrun simctl terminate "$QURILMA" uz.yoshlarxori.ilova || true
+          xcodebuild test-without-building -parallel-testing-enabled NO -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$QURILMA" -derivedDataPath /tmp/dd > /tmp/s.txt 2>&1 || holat=$?
           grep -E "Test Case|error:|IMKONIYAT|Executed|\*\*" /tmp/s.txt | head -80 || tail -40 /tmp/s.txt
           exit "${holat:-0}"
       - name: Ekran rasmlari
