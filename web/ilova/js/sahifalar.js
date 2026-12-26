@@ -93,7 +93,7 @@ function xatYoz(el, m, tur) {
     for (const [id, nom, t, , shart] of M1) {
       const i = qiymat[id], v = i.value.trim(); let x = '';
       if (shart && !v) x = 'Shu joyni toʻldiring'; else if (t === 'number' && v && !(+v >= 5 && +v <= 99)) x = 'Yoshni raqam bilan yozing, masalan 19';
-      forma.querySelector('#x-' + id).textContent = x; i.setAttribute('aria-invalid', x ? 'true' : 'false'); if (x) bir ||= i;
+      forma.querySelector('#x-' + id).textContent = x; i.setAttribute('aria-invalid', x ? 'true' : 'false'); if (x) bir = bir || i;
     }
     if (bir) return bir.focus();
     const v = id => qiymat[id].value.trim();

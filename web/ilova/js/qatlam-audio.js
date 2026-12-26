@@ -8,7 +8,7 @@ export class Yozgich {
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) throw Object.assign(new Error('yoq'), { name: 'NotSupportedError' });
     ovozRejimi('play-and-record'); const c = audio();
     this.oqim = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    try { await (modul ||= c.audioWorklet.addModule(new URL('../../umumiy/yozgich.js', import.meta.url).href)); } catch (e) { modul = null; this.yop(); throw e; }
+    try { await (modul = modul || c.audioWorklet.addModule(new URL('../../umumiy/yozgich.js', import.meta.url).href)); } catch (e) { modul = null; this.yop(); throw e; }
     if (this.yopiq) return this.yop();
     this.man = c.createMediaStreamSource(this.oqim); this.tug = new AudioWorkletNode(c, 'yozgich', { numberOfOutputs: 1 });
     this.jim = c.createGain(); this.jim.gain.value = 0; this.q = []; this.kuch = 0;

@@ -4,6 +4,7 @@ import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; impor
 const I = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), W = path.join(I, 'web');
 const kez = d => fs.readdirSync(path.join(W, d), { withFileTypes: true }).flatMap(x => x.isDirectory() ? kez(`${d}/${x.name}`) : [`${d}/${x.name}`]);
 const oflayn = [...kez('ilova').filter(f => f !== 'ilova/sw.js'), ...kez('umumiy').filter(f => !/gsap|OFL/.test(f)), 'kontent/malumot.json', 'maxfiylik.html', ...kez('rasm').filter(f => /belgi-/.test(f))].sort();
+for (const f of oflayn) if (f.endsWith('.js') && /\|\|=|\?\?=|&&=/.test(fs.readFileSync(path.join(W, f), 'utf8'))) throw new Error(f + ': eski telefonlar tushunmaydigan yozuv (||=, ??=, &&=)');
 const versiya = crypto.createHash('sha256').update(oflayn.map(f => f + crypto.createHash('sha256').update(fs.readFileSync(path.join(W, f))).digest('hex')).join()).digest('hex').slice(0, 10);
 const royxat = ['./', ...oflayn.map(f => f.startsWith('ilova/') ? f.slice(6) : '../' + f)];
 fs.writeFileSync(path.join(W, 'ilova/sw.js'), `// Bu fayl oʻzi yaratiladi: node sinov/yigish.mjs

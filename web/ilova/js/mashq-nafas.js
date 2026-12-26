@@ -16,7 +16,7 @@ export default function (el) {
     const dav = t.q.reduce((a, x) => a + x[1], 0); let bosh = 0, eski = -1;
     bosqich(el, h('div', { class: 'nf' }, soz, doira, qol, tugma('Toʻxtatish', () => { cancelAnimationFrame(raf); menyu(); }, { tur: 'shaffof' }))); ekranYoniq(true);
     const aylan = now => {
-      if (!tirik) return; bosh ||= now + 1500; const s = (now - bosh) / 1000;
+      if (!tirik) return; bosh = bosh || now + 1500; const s = (now - bosh) / 1000;
       if (s < 0) { soz.textContent = 'Yelkangizni boʻshating'; doira.style.setProperty('--k', 0); raf = requestAnimationFrame(aylan); return; }
       const r = Math.floor(s / dav); if (r >= t.n) { ekranYoniq(false); el.toz = tugadi(el, 'nafas', { sarlavha: 'Yaxshi nafas oldingiz', matn: `${t.nom}: ${t.n} marta`, yana: () => boshla(t) }); return; }
       let x = s % dav, i = 0; while (x >= t.q[i][1]) x -= t.q[i++][1];

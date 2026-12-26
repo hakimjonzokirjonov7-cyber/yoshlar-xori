@@ -46,6 +46,10 @@ const T = {
     const p = await och('uy'); await p.locator('#pastki a').nth(1).click(); await p.waitForFunction(() => /Konsertlar/.test(document.querySelector('#joy').innerText)); await p.waitForFunction(() => !document.getElementById('parda'), null, { timeout: 3000 }); await p.context().close();
     const q = await och(null); await q.route('**/js/asosiy.js', r => r.abort()); await q.goto(U + 'ilova/'); await q.waitForFunction(() => getComputedStyle(document.getElementById('parda')).visibility === 'hidden', null, { timeout: 9000 }); await q.context().close();
   },
+  async eskiTelefon() { // yangilanmagan WebView: yetishmagan usullar bilan ham ishlaydi, umuman ochilmasa sababini aytadi
+    const p = await och('uy', { init: () => { delete Element.prototype.replaceChildren; delete Array.prototype.at; window.structuredClone = undefined; } }); for (const y of ['konsert', 'mashq', 'jamoa', 'mashq/metronom', 'mashq/qatlam', 'mashq/quloq']) { await p.evaluate(y => { location.hash = '#/' + y; }, y); await p.waitForTimeout(350); assert.ok((await p.locator('#joy').innerText()).length > 20, y); } await p.evaluate(() => { location.hash = '#/mashq/metronom'; }); await p.waitForTimeout(300); await p.locator('.mt-oʻyna').click(); await p.waitForTimeout(700); toza(p); await p.context().close();
+    const q = await och(null); await q.route('**/js/asosiy.js', r => r.abort()); await q.goto(U + 'ilova/'); await q.getByText('Ilova ochilmadi').waitFor({ timeout: 12000 }); await q.context().close();
+  },
   async yangiVersiya() { // faqat saytdan oʻrnatilgan APK yangilanishni aytadi
     const asl = JSON.parse((await import('fs')).readFileSync(new URL('../web/kontent/malumot.json', import.meta.url), 'utf8'));
     for (const [tur, v, kerak] of [['apk', '9.0', 1], ['apk', '1.1', 0], ['play', '9.0', 0], ['ios', '9.0', 0]]) {
