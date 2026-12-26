@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="q_kamerton">Kamerton</string>
+    <string name="q_kamerton_u">Kamerton va pianino</string>
+    <string name="q_metronom">Metronom</string>
+    <string name="q_metronom_u">Metronom</string>
+    <string name="q_qatlam">Bir oʻzim xor</string>
+    <string name="q_qatlam_u">Bir oʻzim xor</string>
+    <string name="q_nafas">Nafas</string>
+    <string name="q_nafas_u">Nafas mashqi</string>
+</resources>

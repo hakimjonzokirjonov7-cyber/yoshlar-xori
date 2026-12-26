@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="kamerton" android:enabled="true" android:icon="@drawable/q_kamerton" android:shortcutShortLabel="@string/q_kamerton" android:shortcutLongLabel="@string/q_kamerton_u">
+        <intent android:action="android.intent.action.VIEW" android:data="yoshlarxori://mashq/pianino" android:targetPackage="uz.yoshlarxori.ilova" android:targetClass="uz.yoshlarxori.ilova.Bosh" />
+    </shortcut>
+    <shortcut android:shortcutId="metronom" android:enabled="true" android:icon="@drawable/q_metronom" android:shortcutShortLabel="@string/q_metronom" android:shortcutLongLabel="@string/q_metronom_u">
+        <intent android:action="android.intent.action.VIEW" android:data="yoshlarxori://mashq/metronom" android:targetPackage="uz.yoshlarxori.ilova" android:targetClass="uz.yoshlarxori.ilova.Bosh" />
+    </shortcut>
+    <shortcut android:shortcutId="qatlam" android:enabled="true" android:icon="@drawable/q_qatlam" android:shortcutShortLabel="@string/q_qatlam" android:shortcutLongLabel="@string/q_qatlam_u">
+        <intent android:action="android.intent.action.VIEW" android:data="yoshlarxori://mashq/qatlam" android:targetPackage="uz.yoshlarxori.ilova" android:targetClass="uz.yoshlarxori.ilova.Bosh" />
+    </shortcut>
+    <shortcut android:shortcutId="nafas" android:enabled="true" android:icon="@drawable/q_nafas" android:shortcutShortLabel="@string/q_nafas" android:shortcutLongLabel="@string/q_nafas_u">
+        <intent android:action="android.intent.action.VIEW" android:data="yoshlarxori://mashq/nafas" android:targetPackage="uz.yoshlarxori.ilova" android:targetClass="uz.yoshlarxori.ilova.Bosh" />
+    </shortcut>
+</shortcuts>

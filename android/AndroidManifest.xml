@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="uz.yoshlarxori.ilova" android:versionCode="1" android:versionName="1.0">
-    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="uz.yoshlarxori.ilova" android:versionCode="2" android:versionName="1.1">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -8,12 +8,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <application android:label="@string/nom" android:icon="@mipmap/belgi" android:theme="@style/Mavzu" android:allowBackup="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:supportsRtl="false">
+    <application android:label="@string/nom" android:icon="@mipmap/belgi" android:theme="@style/Mavzu" android:allowBackup="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:supportsRtl="false" android:enableOnBackInvokedCallback="true">
         <activity android:name=".Bosh" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/qisqa" />
         </activity>
         <receiver android:name=".Eslatma" android:exported="false">
             <intent-filter>

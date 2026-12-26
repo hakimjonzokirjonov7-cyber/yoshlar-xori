@@ -1,0 +1,43 @@
+# iPhone ilovasini Mac serverida yigʻib, simulyatorda sinaydi
+name: iPhone sinovi
+on:
+  push: { branches: [main, dokon], paths: ['ios/**', 'web/**', 'sinov/yigish.mjs', '.github/workflows/iphone.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  sinov:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: node sinov/yigish.mjs
+      - name: Loyihani yaratish
+        run: xcodebuild -version && brew install --quiet xcodegen && cd ios && xcodegen
+      - name: Yigʻish
+        run: |
+          set -o pipefail
+          D=$(xcrun simctl list devices available -j | node -e 'const d=Object.entries(JSON.parse(require("fs").readFileSync(0)).devices).filter(([k])=>/iOS/.test(k)).flatMap(([k,v])=>v.map(x=>({...x,k})));const t=d.filter(x=>/iPhone 1[67] Pro Max/.test(x.name)).pop()||d.filter(x=>/iPhone/.test(x.name)).pop();console.error(t.name,t.k);console.log(t.udid)')
+          echo "QURILMA=$D" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -E "error|warning: .*swift|\*\*" | sort -u | head -40
+          test -d /tmp/dd/Build/Products/Debug-iphonesimulator/YoshlarXori.app
+      - name: Sinash
+        run: |
+          set -o pipefail
+          xcrun simctl boot "$QURILMA" || true; xcrun simctl bootstatus "$QURILMA" -b | tail -1
+          xcodebuild test-without-building -project ios/YoshlarXori.xcodeproj -scheme YoshlarXori -destination "id=$QURILMA" -derivedDataPath /tmp/dd 2>&1 | grep -E "Test Case|error:|IMKONIYAT|Executed|\*\*" | head -80
+      - name: Ekran rasmlari
+        if: always()
+        run: |
+          B=uz.yoshlarxori.ilova; mkdir -p rasm
+          xcrun simctl install "$QURILMA" /tmp/dd/Build/Products/Debug-iphonesimulator/YoshlarXori.app
+          xcrun simctl privacy "$QURILMA" grant microphone $B
+          xcrun simctl status_bar "$QURILMA" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          for y in uy konsert mashq/qatlam mashq/pianino mashq/metronom mashq/quloq jamoa sozlama; do
+            xcrun simctl terminate "$QURILMA" $B 2>/dev/null || true
+            xcrun simctl launch "$QURILMA" $B -yol "$y" >/dev/null; sleep 4
+            xcrun simctl io "$QURILMA" screenshot "rasm/$(echo $y | tr / -).png" >/dev/null 2>&1
+          done; ls -l rasm
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: iphone-rasm, path: rasm, retention-days: 7 }

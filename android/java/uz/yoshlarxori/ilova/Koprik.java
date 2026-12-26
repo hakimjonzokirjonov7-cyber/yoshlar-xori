@@ -28,6 +28,21 @@ class Koprik {
         this.b = b;
     }
 
+    /** Qaysi doʻkondan oʻrnatilgan: "apk" yoki "play". Play ilovasi oʻzini oʻzi yangilashni taklif qilmaydi. */
+    @JavascriptInterface
+    public String tur() {
+        return b.getString(R.string.tur);
+    }
+
+    @JavascriptInterface
+    public String versiya() {
+        try {
+            return b.getPackageManager().getPackageInfo(b.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "";
+        }
+    }
+
     @JavascriptInterface
     public void tebran(int ms) {
         Vibrator v = (Vibrator) b.getSystemService(Context.VIBRATOR_SERVICE);
@@ -90,13 +105,13 @@ class Koprik {
             if (m.length == 0) throw new IOException("boʻsh");
             o.write(m);
         } catch (IOException | IllegalArgumentException e) {
-            ayt("Yozuvni tayyorlab boʻlmadi. Telefonda joy borligini tekshiring.");
+            ayt("Faylni tayyorlab boʻlmadi. Telefonda joy borligini tekshiring.");
             return;
         }
         Uri u = Uri.parse("content://" + Fayl.MANZIL + "/" + Uri.encode(f.getName()));
         Intent i = new Intent(Intent.ACTION_SEND).setType(tur).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         i.setClipData(ClipData.newRawUri("", u));
-        och(Intent.createChooser(i, "Yozuvni ulashish").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+        och(Intent.createChooser(i, "Ulashish").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
     }
 
     private void och(final Intent i) {

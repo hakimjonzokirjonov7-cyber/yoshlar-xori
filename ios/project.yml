@@ -1,0 +1,90 @@
+# Xcode loyihasi shu fayldan yaratiladi: cd ios && xcodegen
+name: YoshlarXori
+options:
+  bundleIdPrefix: uz.yoshlarxori
+  deploymentTarget: { iOS: "16.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "2"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_LANGUAGE: uz
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+targets:
+  YoshlarXori:
+    type: application
+    platform: iOS
+    sources:
+      - path: Ilova
+      - path: ../android/assets
+        name: veb
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: Vidjet
+    info:
+      path: Ilova/Info.plist
+      properties:
+        CFBundleDisplayName: Yoshlar Xori
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: uz
+        LSApplicationCategoryType: public.app-category.music
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: { UIColorName: Parda }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSMicrophoneUsageDescription: "Mikrofon kuylagan notangizni aniqlash va siz bosganingizda ovozingizni yozib olish uchun kerak. Ovoz telefoningizdan chiqmaydi."
+        NSCalendarsUsageDescription: "Konsertni kalendaringizga qoʻshish uchun kerak."
+        CFBundleURLTypes:
+          - CFBundleURLName: uz.yoshlarxori.ilova
+            CFBundleURLSchemes: [yoshlarxori]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Asosiy
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).Sahna
+        UIApplicationShortcutItems:
+          - { UIApplicationShortcutItemType: mashq/pianino, UIApplicationShortcutItemTitle: Kamerton, UIApplicationShortcutItemIconSymbolName: tuningfork }
+          - { UIApplicationShortcutItemType: mashq/metronom, UIApplicationShortcutItemTitle: Metronom, UIApplicationShortcutItemIconSymbolName: metronome }
+          - { UIApplicationShortcutItemType: mashq/qatlam, UIApplicationShortcutItemTitle: Bir oʻzim xor, UIApplicationShortcutItemIconSymbolName: person.3 }
+          - { UIApplicationShortcutItemType: mashq/nafas, UIApplicationShortcutItemTitle: Nafas, UIApplicationShortcutItemIconSymbolName: wind }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uz.yoshlarxori.ilova
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  Vidjet:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Vidjet
+      - path: ../android/assets/kontent/malumot.json
+        buildPhase: resources
+    info:
+      path: Vidjet/Info.plist
+      properties:
+        CFBundleDisplayName: Yoshlar Xori
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uz.yoshlarxori.ilova.vidjet
+        SKIP_INSTALL: YES
+  Sinov:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Sinov]
+    dependencies:
+      - target: YoshlarXori
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  YoshlarXori:
+    build: { targets: { YoshlarXori: all, Sinov: [test] } }
+    test: { targets: [Sinov] }
+    archive: { config: Release }

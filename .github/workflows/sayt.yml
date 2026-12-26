@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.chiqar.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Maʼlumot fayli buzilmaganini tekshirish
         run: node -e "JSON.parse(require('fs').readFileSync('web/kontent/malumot.json','utf8'))"
       - name: Xizmat fayllarini yangilash

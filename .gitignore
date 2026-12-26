@@ -4,3 +4,5 @@ android/qurish/
 android/assets/
 node_modules/
 *.d/
+ios/*.xcodeproj/
+ios/*/Info.plist

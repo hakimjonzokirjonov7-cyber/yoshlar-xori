@@ -27,6 +27,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -60,7 +61,23 @@ public class Bosh extends Activity {
         setContentView(asos);
         chetlar();
         vebYasa();
-        veb.loadUrl(BOSHI);
+        veb.loadUrl(BOSHI + yol(getIntent()));
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::orqaga);
+    }
+
+    /** Belgini bosib turganda chiqadigan tezkor yoʻllar: yoshlarxori://mashq/pianino */
+    static String yol(Intent i) {
+        Uri u = i == null ? null : i.getData();
+        if (u == null || !"yoshlarxori".equals(u.getScheme())) return "";
+        String y = u.getHost() + (u.getPath() == null ? "" : u.getPath());
+        return y.matches("[a-z]{2,12}(/[a-z0-9]{1,12})?") ? "#/" + y : "";
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String y = yol(i);
+        if (veb != null && !y.isEmpty()) veb.evaluateJavascript("location.hash='" + y + "'", null);
     }
 
     /** Android 11 dan boshlab ekran toʻliq bizniki: holat satri ostini oʻzimiz boʻyaymiz. */
@@ -262,6 +279,10 @@ public class Bosh extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        orqaga();
+    }
+
+    private void orqaga() {
         if (veb == null) {
             finish();
             return;

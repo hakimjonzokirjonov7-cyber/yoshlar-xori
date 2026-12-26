@@ -17,6 +17,7 @@ const ol = async (html, o, f) => { await p.setViewportSize({ width: o, height: o
 const R = 'web/rasm/'; fs.mkdirSync(R, { recursive: true });
 for (const o of [192, 512]) { await ol(xil.oddiy(22), o, `${R}belgi-${o}.png`); await ol(xil.niqob(), o, `${R}belgi-niqob-${o}.png`); }
 await ol(xil.oddiy(0), 180, R + 'belgi-180.png');
+await ol(xil.oddiy(0), 1024, 'ios/Ilova/Assets.xcassets/AppIcon.appiconset/belgi.png');
 const A = 'android/res/';
 for (const [d, k] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) { const q = `${A}mipmap-${d}/`; fs.mkdirSync(q, { recursive: true }); await ol(xil.oddiy(22), 48 * k, q + 'belgi.png'); await ol(xil.old(), 108 * k, q + 'belgi_old.png'); await ol(xil.orqa(), 108 * k, q + 'belgi_orqa.png'); }
 await b.close();
