@@ -124,7 +124,7 @@ function ovozga(i) {
 
 // ── Yonga yuradigan xonandalar: bosilsa toʻxtaydi, ekrandan chiqsa ham toʻxtaydi ──
 const yur = $$('.yurish'), yurNom = b => b.setAttribute('aria-label', b.getAttribute('aria-pressed') === 'true' ? T.yur2 : T.yur);
-for (const b of yur) { const s = e('span', { 'aria-hidden': 'true' }), k = b.dataset.yurish.split(' '); s.append(...[...k, ...k].map(o => e('img', { 'data-src': `rasm/ovoz-${o}.webp`, alt: '', decoding: 'async' }))); b.append(s); b.setAttribute('aria-pressed', 'false'); if (kam) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); } else b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); yurNom(b); }); }
+for (const b of yur) { const s = e('span', { 'aria-hidden': 'true' }), k = b.dataset.yurish.split(' '); s.append(...[...k, ...k].map(o => e('img', { 'data-src': `rasm/qator-${o}.webp`, alt: '', decoding: 'async' }))); b.append(s); b.setAttribute('aria-pressed', 'false'); if (kam) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); } else b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); yurNom(b); }); }
 { const ku = new IntersectionObserver(x => x.forEach(q => { q.target.classList.toggle('koʻrinadi', q.isIntersecting); if (q.isIntersecting) $$('img:not([src])', q.target).forEach(r => { r.src = r.dataset.src; }); }), { rootMargin: '300px' }); yur.forEach(b => ku.observe(b)); }
 
 // ── Ilova ──
