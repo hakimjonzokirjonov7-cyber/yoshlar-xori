@@ -4,7 +4,7 @@
 - `web/kontent/malumot.json` — **hamma maʼlumot shu yerda**. Konsert, aloqa, rasm qoʻshish uchun faqat shu fayl oʻzgaradi
 - `sahna3d/` — bosh sahifadagi 3D sahna manbasi. Oʻzgartirgach: `cd sahna3d && npm install && npm run yig` (natija `web/sahna3d.js`). Ilovaga kirmaydi, kuchsiz qurilmada oʻrnida suratlar turadi
 - `sahna3d/xonandalar/` — 17 xonandaning surati (oʻylab topilgan obrazlar, jamoa aʼzolari emas) va oʻlchovlari. Almashtirgach: `python3 -I sinov/xonandalar.py`, keyin `npm run yig`
-- `web/atlas.js` — har ovozning atlas naqshi (kutubxonasiz). Xorchilar suratini yangilash: `node sinov/suratlar.mjs /tmp/sur && python3 -I sinov/suratlar.py /tmp/sur`; ilova belgisi: `node sinov/belgi.mjs`
+- `web/atlas.js` — har ovozning atlas naqshi (kutubxonasiz). Xorchilar suratini yangilash: `node sinov/suratlar.mjs /tmp/sur && python3 -I sinov/suratlar.py /tmp/sur`; ilova belgisi: `node sinov/belgi.mjs && python3 -I sinov/belgi.py`
 - `web/yuklash/Yoshlar-Xori.apk` — Android ilova
 - `android/` — Android ilova manbasi (APK va Google Play uchun AAB), `ios/` — iPhone ilovasi va vidjet
 - `dokon/` — App Store va Google Play uchun matnlar, anketa javoblari, qadamlar

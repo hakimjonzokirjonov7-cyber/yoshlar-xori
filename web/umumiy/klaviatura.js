@@ -11,7 +11,8 @@ export function klaviatura({ past, baland, bos, qoʻy, nom = () => '', yorliq })
     const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m;
     if (oqmi(m)) { b.className = 'oqk'; b.style.cssText = `left:${oq.indexOf(m) * w}%;width:${w}%`; const n = nom(m); if (n) { const s = document.createElement('span'); s.textContent = n; b.append(s); } }
     else { b.className = 'qok'; b.style.cssText = `left:${(oq.indexOf(m - 1) + 1) * w - w * .31}%;width:${w * .62}%`; }
-    b.setAttribute('aria-label', nom(m, true) || String(m)); el.append(b); kal.set(m, b);
+    const toʻliq = nom(m, true) || String(m), n = oqmi(m) ? nom(m) : ''; b.setAttribute('aria-label', n && n !== toʻliq ? toʻliq.replace(n, n + ' ') : toʻliq); // koʻrinadigan nom alohida soʻz boʻlib turadi: «Si 3»
+    el.append(b); kal.set(m, b);
   }
   const bosilgan = new Map();
   const ol = (id, m) => { const e = bosilgan.get(id); if (e === m) return; if (e != null) { bosilgan.delete(id); if (![...bosilgan.values()].includes(e)) kal.get(e)?.classList.remove('bosildi'); qoʻy?.(e); } if (m != null) { bosilgan.set(id, m); kal.get(m)?.classList.add('bosildi'); bos?.(m); } };

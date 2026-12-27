@@ -11,13 +11,14 @@
 <link rel="icon" href="rasm/belgi-192.png" type="image/png"><link rel="apple-touch-icon" href="rasm/belgi-180.png">
 <link rel="preload" href="shrift/YoshlarKatta.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="umumiy/shrift/YoshlarMatn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="umumiy/xorchilar.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="modulepreload" href="sayt.js"><link rel="modulepreload" href="til.js"><link rel="modulepreload" href="umumiy/xorchi.js"><link rel="modulepreload" href="atlas.js"><link rel="modulepreload" href="umumiy/tovush.js"><link rel="modulepreload" href="umumiy/klaviatura.js"><link rel="modulepreload" href="umumiy/malumot.js">
+<link rel="modulepreload" href="sayt.js"><link rel="modulepreload" href="til.js"><link rel="modulepreload" href="umumiy/xorchi.js"><link rel="modulepreload" href="atlas.js"><link rel="modulepreload" href="umumiy/tovush.js"><link rel="modulepreload" href="umumiy/klaviatura.js"><link rel="modulepreload" href="umumiy/madhiya.js"><link rel="modulepreload" href="umumiy/malumot.js">
 <link rel="stylesheet" href="umumiy/asos.css"><link rel="stylesheet" href="sayt.css">
 </head>
 <body>
 <a class="oʻt" href="#asosiy" data-t="oʻt">Asosiy qismga oʻtish</a>
-<header class="tepa"><nav aria-label="Sayt boʻlimlari"><a class="nom" href="#bosh"><span class="nom-t" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Yoshlar Milliy Xori</a>
-  <div class="yoʻllar"><a href="#ovozlar" data-t="n1">Toʻrt ovoz</a><a href="#konsertlar" data-t="n3">Konsertlar</a><a href="#ilova" data-t="n2">Ilova</a><a href="#aloqa" data-t="n4">Aloqa</a></div>
+<header class="tepa"><nav aria-label="Sayt boʻlimlari"><a class="nom" href="#bosh"><span class="nom-t"><svg viewBox="47 122 236 236" fill="currentColor" aria-hidden="true"><circle cx="81" cy="168" r="17"/><path d="M56 188l13.75 2 11.25 20 11.25-20 13.75-2-11.25 36V258.75L67.25 241.25V224z"/><g transform="matrix(-1 0 0 1 330 0)"><circle cx="81" cy="168" r="17"/><path d="M56 188l13.75 2 11.25 20 11.25-20 13.75-2-11.25 36V258.75L67.25 241.25V224z"/></g><circle cx="165" cy="146" r="21"/><path d="M96 126c12 24 27 38 49 44l20 30 20-30c22-6 37-20 49-44-3 38-17 60-48 74v84l-21 14-21-14v-84c-31-14-45-36-48-74z"/><path d="M50 246 165 314 280 246 165 356z"/></svg></span>Yoshlar Milliy Xori</a>
+  <div class="yoʻllar"><a href="#ovozlar" data-t="n1">Toʻrt ovoz</a><a href="#media" data-t="n5">Ijrolar</a><a href="#konsertlar" data-t="n3">Konsertlar</a><a href="#ilova" data-t="n2">Ilova</a><a href="#aloqa" data-t="n4">Aloqa</a></div>
+  <button type="button" class="fon-t" id="fon-t" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path class="ha" d="M15 9a4 4 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/><path class="yoq" d="m15.500 9.500 5 5m0-5-5 5"/></svg></button>
   <div class="til" role="group" aria-label="Til / Язык / Language"><button type="button" data-til="uz" lang="uz">Oʻz</button><button type="button" data-til="ru" lang="ru">Ру</button><button type="button" data-til="en" lang="en">En</button></div></nav><div class="iplar" aria-hidden="true"><i></i><i></i><i></i><i></i></div></header>
 <main id="asosiy">
 <section id="bosh" class="sahna" aria-labelledby="h-bosh">
@@ -28,13 +29,17 @@
   <p class="katta-soz y2" aria-hidden="true">Milliy Xori</p>
   <div class="boshqaruv"><p id="xor-soz" data-t="h1">Dirijyor sizsiz: ovozni tanlang</p><div id="xor-tugma" class="xor-tugma"></div></div>
 </section>
+<section class="chorlov" aria-label="Qoʻshilish va taklif">
+  <div class="chq qoʻsh" id="ch-q"><a class="ch-m" href="ilova/#/jamoa/qoshilish"><h2 data-t="c1">Kuylagingiz bormi?</h2><span data-t="c2">Ovoz turingizni bir daqiqada bilib oling va arizani oʻzingiz yuboring.</span><b class="yur" data-t="c3">Xorga qoʻshilish</b></a><button type="button" class="yurish" data-yurish="soprano tenor alt bas"></button></div>
+  <div class="chq takl"><a class="ch-m" href="ilova/#/jamoa/taklif"><h2 data-t="c4">Tadbiringiz bormi?</h2><span data-t="c5">Sana, joy va tadbirni yozing, taklif matni oʻzi tayyor boʻladi.</span><b class="yur" data-t="c6">Xorni taklif qilish</b></a><button type="button" class="yurish oʻngga" data-yurish="bas alt tenor soprano"></button></div>
+</section>
 <section id="ovozlar" class="ovozlar" aria-labelledby="h-ov"><div class="yopishqoq">
   <h2 id="h-ov" class="koʻrinmas" data-t="o0">Xordagi toʻrt ovoz</h2>
   <canvas id="ov-atlas" class="atlas" aria-hidden="true"></canvas>
   <div id="ov-guruh" class="ov-guruh" aria-hidden="true"></div>
   <div class="ov-past"><div class="ov-matnlar" id="ov-matn"></div><div id="ov-yoʻl" class="ov-yoʻl" role="group" aria-labelledby="h-ov"></div><div id="ov-klav"></div></div>
 </div></section>
-<section id="media" class="media" aria-labelledby="h-me" hidden><div class="me-b"><h2 id="h-me" data-t="m1">Endi haqiqiysini eshiting</h2><p data-t="m2">Bular jamoamizning jonli yozuvlari.</p></div><div id="me-r"></div></section>
+<section id="media" class="media" aria-labelledby="h-me" hidden><div class="me-b"><h2 id="h-me" data-t="m1">Bizning ijrolarimiz</h2><p data-t="m2">Rasmni bossangiz, video ochiladi.</p></div><div id="me-r"></div></section>
 <section id="haqida" class="haqida" aria-labelledby="h-ha" hidden><div><h2 id="h-ha" data-t="a1">Jamoa haqida</h2><div id="ha-m"></div></div><img src="rasm/jamoa.webp" alt="" width="1600" height="827" loading="lazy"></section>
 <section id="konsertlar" class="konsertlar" aria-labelledby="h-ko"><h2 id="h-ko" data-t="k1">Konsertlar</h2><div id="ko-roʻy"></div></section>
 <section id="ilova" class="ilova" aria-labelledby="h-il">
@@ -43,13 +48,9 @@
   <div class="il-ol"><div class="il-tugma"><a class="katta" id="apk" href="yuklash/Yoshlar-Xori.apk" download><b data-t="i3">Android uchun yuklab olish</b><small id="apk-izoh">APK</small></a><a class="katta ikkinchi" href="ilova/"><b data-t="i4">Brauzerda ochish</b><small data-t="i5">iPhone va kompyuter uchun ham</small></a></div>
   <div class="il-izoh"><p data-t="i6">iPhoneʼda: brauzerda oching, «Ulashish», keyin «Bosh ekranga qoʻshish».</p><p data-t="i7">Android faylni soʻrasa, shu manbadan oʻrnatishga ruxsat bering.</p></div></div>
 </section>
-<section class="chorlov" aria-label="Qoʻshilish va taklif">
-  <a class="qoʻsh" id="ch-q" href="ilova/#/jamoa/qoshilish"><span class="ch-m"><h2 data-t="c1">Kuylagingiz bormi?</h2><span data-t="c2">Ovoz turingizni bir daqiqada bilib oling va arizani oʻzingiz yuboring.</span><b class="yur" data-t="c3">Xorga qoʻshilish</b></span><img src="rasm/ovoz-soprano.webp" alt="" width="1319" height="720" loading="lazy"></a>
-  <a class="takl" href="ilova/#/jamoa/taklif"><span class="ch-m"><h2 data-t="c4">Tadbiringiz bormi?</h2><span data-t="c5">Sana, joy va tadbirni yozing, taklif matni oʻzi tayyor boʻladi.</span><b class="yur" data-t="c6">Xorni taklif qilish</b></span><img src="rasm/ovoz-bas.webp" alt="" width="1063" height="720" loading="lazy"></a>
-</section>
 <section class="savollar" aria-labelledby="h-sa"><h2 id="h-sa" data-t="s0">Koʻp soʻraladi</h2><div id="sa-r"></div></section>
 </main>
-<footer id="aloqa" class="oxir"><div class="ox-ich"><h2 data-t="f1">Sahnada koʻrishguncha</h2><div id="al" class="al"></div></div><div class="ta" id="taʼzim" aria-hidden="true"></div><p class="ox-m"><a href="maxfiylik.html" data-t="f2">Maxfiylik</a><span data-t="f3">Saytdagi ovozlar kompyuterda sintez qilingan, xorning yozuvi emas. Suratdagi xonandalar badiiy obraz, jamoa aʼzolari emas.</span></p></footer>
+<footer id="aloqa" class="oxir"><div class="ox-ich"><h2 data-t="f1">Sahnada koʻrishguncha</h2><div id="al" class="al"></div></div><div class="ta" id="taʼzim" aria-hidden="true"></div><p class="ox-m"><a href="maxfiylik.html" data-t="f2">Maxfiylik</a><span id="f3" data-t="f3">Saytdagi ovozlar kompyuterda sintez qilingan, xorning yozuvi emas. Suratdagi xonandalar badiiy obraz, jamoa aʼzolari emas.</span></p></footer>
 <script src="umumiy/gsap/gsap.min.js"></script><script src="umumiy/gsap/ScrollTrigger.min.js"></script><script type="module" src="sayt.js"></script>
 </body>
 </html>

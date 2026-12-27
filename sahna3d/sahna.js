@@ -6,13 +6,13 @@ import { XONANDALAR } from './xonandalar.js';
 const yur = MathUtils.damp, chek = MathUtils.clamp, silliq = MathUtils.smoothstep, ara = MathUtils.lerp;
 const OV = ['soprano', 'alt', 'tenor', 'bas'], ZARB = .475, EGRI = .03;
 
-/** 17 xonanda: 5 soprano, 4 alt, 4 tenor (birinchisi doirachi), 4 bas. boʻy — metrda, etak yoki poyabzal tagidan bosh tepasigacha */
-const BOʻY = [1.675, 1.63, 1.70, 1.65, 1.655, 1.665, 1.64, 1.68, 1.66, 1.80, 1.79, 1.76, 1.82, 1.80, 1.89, 1.83, 1.81];
+/** 17 xonanda: 5 soprano, 4 alt, 4 tenor (birinchisi doirachi), 4 bas. boʻy — metrda, poyabzal (etak) tagidan bosh kiyim tepasigacha: baland qalpoq va patli saukele ham kiradi */
+const BOʻY = [1.704, 1.674, 1.728, 1.695, 1.899, 1.669, 1.666, 1.693, 1.686, 1.815, 1.835, 1.864, 1.837, 1.837, 1.864, 1.834, 1.84];
 export const XORCHILAR = XONANDALAR.map((x, i) => ({ ...x, boʻy: BOʻY[i], ayol: i < 9, doira: i === 9 }));
 
 /** Keng ekranda ikki qator, tik ekranda toʻrt qator; qatorlar ozgina egri, oraliqlar har xil: saf emas, davra */
-function joylash(xor, keng) {
-  const Q = keng ? [[['soprano', 'alt'], 0, 0], [['tenor', 'bas'], .95, .4]] : [[['soprano'], 0, 0], [['alt'], .82, .42], [['tenor'], 1.62, .82], [['bas'], 2.42, 1.24]], P = keng ? .63 : .64, tosh = keng ? .26 : 0, zina = [];
+function joylash(xor, keng, tik = 0) { // tik: 0–1, choʻzinchoq ekranda qatorlar zinasi balandroq
+  const Q = keng ? [[['soprano', 'alt'], 0, 0], [['tenor', 'bas'], .95, .4]] : [[['soprano'], 0, 0], [['alt'], .82, .42 + tik * .13], [['tenor'], 1.62, .82 + tik * .26], [['bas'], 2.42, 1.24 + tik * .40]], P = keng ? .63 : .64 - tik * .02, tosh = keng ? .26 : 0, zina = [];
   Q.forEach(([o, orqa, y], k) => {
     const q = o.flatMap(w => xor.filter(x => x.ovoz === w)), ch = o.length > 1 ? xor.filter(x => x.ovoz === o[0]).length : q.length, en = (q.length - 1) * P + (ch < q.length ? tosh : 0);
     q.forEach((x, i) => { const t = Math.sin(i * 2.4 + k * 1.7); x.x = i * P + (i >= ch ? tosh : 0) - en / 2 + t * .035; x.y = y; x.z = EGRI * x.x ** 2 * (keng ? 1.6 : 1) - orqa + (y ? 0 : Math.cos(i * 1.9) * .09); x.r = -x.x * .075 + t * .07; });
@@ -55,12 +55,12 @@ export async function sahna3d({ joy, fon, hudud, joylandi = () => {}, voz = () =
   const tosh = supaMato(new MeshStandardMaterial({ color: '#0a4d52', roughness: .82 })), zar = new MeshStandardMaterial({ color: '#a9762a', roughness: .42, metalness: .35, emissive: '#3a2404', emissiveIntensity: .5 }), pol = new Mesh(new PlaneGeometry(40, 24).rotateX(-Math.PI / 2), new ShadowMaterial({ color: '#00181b', opacity: .55 })); pol.receiveShadow = true; S.add(pol); let zinalar = [];
 
   // ── Kamera: xor aynan `hudud` ichiga sigʻadi ──
-  let W = 1, H = 1, keng = null, uzoq = 10, qiya = .1; const nq = new Vector3(), v = new Vector3(), quti = {};
+  let W = 1, H = 1, keng = null, tik = 0, uzoq = 10, qiya = .1; const nq = new Vector3(), v = new Vector3(), quti = {};
   const chegara = l => { let a = [1e9, 1e9, -1e9, -1e9]; for (const x of l) for (const p of [[-.5 * x.en * x.boʻy, 0, 0], [.5 * x.en * x.boʻy, 0, 0], [-.13, x.boʻy, 0], [.13, x.boʻy, 0]]) { v.set(x.x + p[0], x.y + p[1], x.z + p[2]).project(C); const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H; a = [Math.min(a[0], X), Math.min(a[1], Y), Math.max(a[2], X), Math.max(a[3], Y)]; } return a; };
   const qoʻy = (x = 0, y = 0, d = uzoq) => { C.position.set(nq.x + x, nq.y + Math.sin(qiya) * d + y, nq.z + Math.cos(qiya) * d); C.lookAt(nq); C.updateMatrixWorld(); };
   function moslash() {
-    W = joy.clientWidth; H = joy.clientHeight; if (!W || !H) return; const h = hudud(), k = h.w / h.h > 1.35; R.setSize(W, H); C.aspect = W / H; fon?.olcham(W, H, Math.min(zich, .8));
-    if (k !== keng) { keng = k; zinalar.forEach(z => { saf.remove(z); z.children.forEach(c => c.geometry.dispose()); }); zinalar = tartib(xor, keng).map(z => { const a = supa(z, tosh, zar); saf.add(a); return a; }); for (const x of xor) { x.o.position.set(x.x, x.y, x.z); x.o.rotation.y = x.r * .5; x.iz.position.set(x.x, x.y + .006, x.z + .01); x.u.orqa.value = x.y ? 1 : 0; } }
+    W = joy.clientWidth; H = joy.clientHeight; if (!W || !H) return; const h = hudud(), k = h.w / h.h > 1.35, t = k ? 0 : Math.round(chek((.94 - h.w / h.h) / .12, 0, 1) * 4) / 4; R.setSize(W, H); C.aspect = W / H; fon?.olcham(W, H, Math.min(zich, .8));
+    if (k !== keng || t !== tik) { keng = k; tik = t; zinalar.forEach(z => { saf.remove(z); z.children.forEach(c => c.geometry.dispose()); }); zinalar = tartib(xor, keng, tik).map(z => { const a = supa(z, tosh, zar); saf.add(a); return a; }); for (const x of xor) { x.o.position.set(x.x, x.y, x.z); x.o.rotation.y = x.r * .5; x.iz.position.set(x.x, x.y + .006, x.z + .01); x.u.orqa.value = x.y ? 1 : 0; } }
     qiya = keng ? .085 : .11; nq.set(0, keng ? 1.0 : 1.45, keng ? -.4 : -1.1); C.clearViewOffset(); C.updateProjectionMatrix(); uzoq = 12; let a;
     for (let i = 0; i < 9; i++) { qoʻy(); a = chegara(xor); uzoq *= Math.max((a[2] - a[0]) / h.w, (a[3] - a[1]) / h.h); } qoʻy(); a = chegara(xor);
     C.setViewOffset(W, H, (a[0] + a[2]) / 2 - (h.x + h.w / 2), a[3] - (h.y + h.h), W, H); qoʻy();

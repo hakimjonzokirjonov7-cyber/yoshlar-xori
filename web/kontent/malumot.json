@@ -53,24 +53,25 @@
       ]
     }
   ],
+  "madhiya": { "_izoh": "Fayllar web/ovoz/ papkasiga qoʻyiladi. toliq: butun xor yozuvi (fon va «Hammasi birga»). Toʻrttala ovoz alohida yozilsa (bir xil boshlanish, 90 soniyagacha), sahnadagi tugmalar ham jonli kuylaydi.", "toliq": "", "soprano": "", "alt": "", "tenor": "", "bas": "" },
   "yozuvlar": [
-    { "nomi": "Surxoncha", "izoh": "Klip", "havola": "https://youtu.be/hDzZ-GV64eA" },
-    { "nomi": "Yangi Oʻzbekiston yulduzlari", "izoh": "Klip", "havola": "https://youtu.be/dKLrqff1_uk" },
-    { "nomi": "Talaba hayoti", "izoh": "Klip, 2:38", "havola": "https://t.me/yoshlar_xori/158" },
-    { "nomi": "Ey nozanin", "izoh": "2025-yil 11-aprel konsertidan, 2:25", "havola": "https://t.me/yoshlar_xori/50" },
-    { "nomi": "M. Burxonov, «Popuri Bahor»", "izoh": "2025-yil 11-aprel konsertidan, 4:35", "havola": "https://t.me/yoshlar_xori/52" },
-    { "nomi": "Samal tau", "izoh": "2025-yil 11-aprel konsertidan, 4:36", "havola": "https://t.me/yoshlar_xori/54" },
-    { "nomi": "Surxoncha popuri", "izoh": "2025-yil 11-aprel konsertidan, 5:00", "havola": "https://t.me/yoshlar_xori/56" },
-    { "nomi": "The Lion Sleeps Tonight", "izoh": "2025-yil 11-aprel konsertidan, 4:16", "havola": "https://t.me/yoshlar_xori/57" },
-    { "nomi": "Vodiy popuri", "izoh": "2025-yil 11-aprel konsertidan, 4:34", "havola": "https://t.me/yoshlar_xori/58" },
-    { "nomi": "Estrada popuri, 1-qism", "izoh": "2025-yil 11-aprel konsertidan, 3:00", "havola": "https://t.me/yoshlar_xori/59" },
-    { "nomi": "Ilk fleshmobimiz", "izoh": "1:42", "havola": "https://t.me/yoshlar_xori/87" }
+    { "nomi": "Surxoncha", "izoh": "Klip", "havola": "https://youtu.be/hDzZ-GV64eA", "muqova": "ijro-surxoncha.webp" },
+    { "nomi": "Yangi Oʻzbekiston yulduzlari", "izoh": "Klip", "havola": "https://youtu.be/dKLrqff1_uk", "muqova": "ijro-yulduzlar.webp" },
+    { "nomi": "Talaba hayoti", "izoh": "Klip, 2:38", "havola": "https://t.me/yoshlar_xori/158", "muqova": "ijro-talaba.webp" },
+    { "nomi": "Ey nozanin", "izoh": "2025-yil 11-aprel konsertidan, 2:25", "havola": "https://t.me/yoshlar_xori/50", "muqova": "ijro-nozanin.webp" },
+    { "nomi": "M. Burxonov, «Popuri Bahor»", "izoh": "2025-yil 11-aprel konsertidan, 4:35", "havola": "https://t.me/yoshlar_xori/52", "muqova": "ijro-bahor.webp" },
+    { "nomi": "Samal tau", "izoh": "2025-yil 11-aprel konsertidan, 4:36", "havola": "https://t.me/yoshlar_xori/54", "muqova": "ijro-samaltau.webp" },
+    { "nomi": "Surxoncha popuri", "izoh": "2025-yil 11-aprel konsertidan, 5:00", "havola": "https://t.me/yoshlar_xori/56", "muqova": "ijro-surxoncha-popuri.webp" },
+    { "nomi": "The Lion Sleeps Tonight", "izoh": "2025-yil 11-aprel konsertidan, 4:16", "havola": "https://t.me/yoshlar_xori/57", "muqova": "ijro-sher.webp" },
+    { "nomi": "Vodiy popuri", "izoh": "2025-yil 11-aprel konsertidan, 4:34", "havola": "https://t.me/yoshlar_xori/58", "muqova": "ijro-vodiy.webp" },
+    { "nomi": "Estrada popuri, 1-qism", "izoh": "2025-yil 11-aprel konsertidan, 3:00", "havola": "https://t.me/yoshlar_xori/59", "muqova": "ijro-estrada.webp" },
+    { "nomi": "Ilk fleshmobimiz", "izoh": "1:42", "havola": "https://t.me/yoshlar_xori/87", "muqova": "ijro-fleshmob.webp" }
   ],
   "rasmlar": [],
   "sayt": "https://hakimjonzokirjonov7-cyber.github.io/yoshlar-xori/",
   "apk": {
-    "versiya": "1.3",
+    "versiya": "1.4",
     "fayl": "yuklash/Yoshlar-Xori.apk",
-    "hajm": "0,7 MB"
+    "hajm": "1 MB"
   }
 }

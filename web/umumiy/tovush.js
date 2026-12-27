@@ -119,10 +119,10 @@ export const OVOZLAR = ['bas', 'tenor', 'alt', 'soprano'];
 
 /** Xor: ovozlar alohida yoqiladi, hammasi bitta kuyni birga aytadi */
 export class Xor {
-  constructor(qadamda = () => {}) { this.on = new Map(); this.q = 0; this.k = 1; this.qadamda = qadamda; }
+  constructor(qadamda = () => {}) { this.yasa = xorOvozi; this.on = new Map(); this.q = 0; this.k = 1; this.qadamda = qadamda; }
   get yoniq() { return [...this.on.keys()]; }
   almashtir(ov, holat = !this.on.has(ov)) {
-    if (holat && !this.on.has(ov)) this.on.set(ov, xorOvozi(ov, KUY[this.q][OVOZLAR.indexOf(ov)], this.k));
+    if (holat && !this.on.has(ov)) this.on.set(ov, this.yasa(ov, KUY[this.q][OVOZLAR.indexOf(ov)], this.k));
     if (!holat && this.on.has(ov)) { this.on.get(ov).toʻxta(); this.on.delete(ov); }
     if (this.on.size && !this.soat) this.soat = setInterval(() => this.qadam(), 1900);
     if (!this.on.size) this.tozala();

@@ -4,6 +4,7 @@ import { MASHQLAR } from './mashqlar.js';
 import { xorSahnasi } from './xorim.js';
 import { sozlamaQoʻlla } from './asosiy.js';
 import * as M from '../../umumiy/malumot.js';
+import { NISHON } from '../../umumiy/nishon.js';
 import { a4, nota } from '../../umumiy/tovush.js';
 
 const KUNDALIK = MASHQLAR.filter(m => m.guruh === 'kundalik');
@@ -65,11 +66,11 @@ export function jamoa(el, m, b) {
   if (b === 'qoshilish' || b === 'taklif') return xatYoz(el, m, b);
   const j = m.jamoa, hv = M.havolalar(m.aloqa); let audio;
   const OV = [['soprano', 'Eng baland ayollar ovozi. Koʻpincha asosiy kuyni aytadi.'], ['alt', 'Past va iliq ayollar ovozi. Akkordga rang beradi.'], ['tenor', 'Baland erkaklar ovozi. Oʻrta qatlamni toʻldiradi.'], ['bas', 'Eng past erkaklar ovozi. Butun xor shunga tayanadi.']];
-  el.append(h('header', { class: 'sahna past' }, h('div', { class: 'gajim', 'aria-hidden': 'true' }), h('div', { class: 'st' }, h('h1', {}, j.nomi || 'Yoshlar Milliy Xori'), h('p', { class: 'si' }, [j.tuzilgan_yil && `${j.tuzilgan_yil}-yildan beri`, j.rahbar && `Rahbar: ${j.rahbar}`].filter(Boolean).join('. '))), xorSahnasi(17)),
+  el.append(h('header', { class: 'sahna past' }, h('div', { class: 'gajim', 'aria-hidden': 'true' }), h('div', { class: 'st' }, h('span', { class: 'nishon', html: NISHON }), h('h1', {}, j.nomi || 'Yoshlar Milliy Xori'), h('p', { class: 'si' }, [j.tuzilgan_yil && `${j.tuzilgan_yil}-yildan beri`, j.rahbar && `Rahbar: ${j.rahbar}`].filter(Boolean).join('. '))), xorSahnasi(17)),
     h('div', { class: 'tana' },
       j.haqida?.length > 0 && h('section', { class: 'matn' }, j.haqida.map(p => h('p', {}, p))),
       h('section', { class: 'roʻy' }, m.qoshilish?.ochiq && qatorHavola('#/jamoa/qoshilish', 'jamoa', 'Xorga qoʻshilish', 'Ariza yuborish'), qatorHavola('#/jamoa/taklif', 'konsert', 'Tadbirga taklif qilish', 'Taklif yozish')),
-      m.yozuvlar.length > 0 && h('section', {}, h('div', { class: 'bs' }, h('h2', {}, 'Videolar')), h('div', { class: 'roʻy' }, m.yozuvlar.map(y => y.fayl ? (() => { const a = h('audio', { controls: true, preload: 'none', src: M.faylYoʻli(m, 'yozuv', y.fayl) }); a.addEventListener('play', () => { if (audio && audio !== a) audio.pause(); audio = a; }); return h('div', { class: 'qat tik' }, h('span', { class: 'qm' }, h('b', {}, y.nomi), y.izoh && h('small', {}, y.izoh)), a); })() : h('a', { class: 'qat', href: y.havola, target: '_blank', rel: 'noopener' }, ikon(M.manba(y.havola)[0], 26), h('span', { class: 'qm' }, h('b', {}, y.nomi), y.izoh && h('small', {}, y.izoh)), ikon('ong', 20))))),
+      m.yozuvlar.length > 0 && h('section', {}, h('div', { class: 'bs' }, h('h2', {}, 'Bizning ijrolarimiz')), h('div', { class: 'ijrolar' }, m.yozuvlar.map(y => y.fayl ? (() => { const a = h('audio', { controls: true, preload: 'none', src: M.faylYoʻli(m, 'yozuv', y.fayl) }); a.addEventListener('play', () => { if (audio && audio !== a) audio.pause(); audio = a; }); return h('div', { class: 'qat tik' }, h('span', { class: 'qm' }, h('b', {}, y.nomi), y.izoh && h('small', {}, y.izoh)), a); })() : h('a', { class: 'ijro', href: y.havola, target: '_blank', rel: 'noopener' }, h('span', { class: 'muq' }, y.muqova && h('img', { src: M.faylYoʻli(m, 'rasm', y.muqova), alt: '', loading: 'lazy', onerror: e => e.target.remove() }), h('i', {}, ikon('oyna', 22))), h('b', {}, y.nomi), h('small', {}, [y.izoh, M.manba(y.havola)[1]].filter(Boolean).join(', ')))))),
       h('section', {}, h('div', { class: 'bs' }, h('h2', {}, 'Xordagi toʻrt ovoz')), h('dl', { class: 'ovozlar' }, OV.map(([o, t]) => h('div', {}, h('dt', {}, OVOZ_NOMI[o]), h('dd', {}, t)))), h('a', { class: 'tugma oq keng', href: '#/mashq/xor' }, ikon('karnay', 22), h('span', {}, 'Toʻrt ovozni birga eshitish'))),
       m.rasmlar.length > 0 && h('section', {}, h('div', { class: 'bs' }, h('h2', {}, 'Suratlar')), h('div', { class: 'suratlar' }, m.rasmlar.map(r => h('img', { src: M.faylYoʻli(m, 'rasm', r.fayl), alt: r.izoh || 'Xor chiqishidan surat', loading: 'lazy' })))),
       hv.length > 0 && h('section', {}, h('div', { class: 'bs' }, h('h2', {}, 'Bizni kuzating')), h('div', { class: 'roʻy' }, hv.map(x => h('a', { class: 'qat', href: x.url, target: '_blank', rel: 'noopener' }, ikon(x.tur, 26), h('span', { class: 'qm' }, h('b', {}, x.nom), h('small', {}, x.yozuv)), ikon('ong', 20)))))));

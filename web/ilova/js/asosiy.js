@@ -1,7 +1,8 @@
 // Yoʻnaltirgich va umumiy koʻrinish
 import { h, ikon, X, saqla, xabar, ilovami, doʻkon, kopirik, kam } from './asos.js';
 import { notaTili, a4, uxlat } from '../../umumiy/tovush.js';
-import { yukla } from '../../umumiy/malumot.js';
+import { yukla, faylYoʻli } from '../../umumiy/malumot.js';
+import { Madhiya } from '../../umumiy/madhiya.js';
 import * as sahifa from './sahifalar.js';
 import { MASHQLAR } from './mashqlar.js';
 
@@ -37,6 +38,11 @@ export const malumot = (async () => {
   return holat.m = await ichki;
 })();
 
+// ── Xor madhiyasi fonda: faqat asosiy sahifalarda, mashq ochilsa jim boʻladi ──
+let mad = null; const fonT = h('button', { type: 'button', class: 'fon-t', hidden: true, onclick: () => { X.soz.fon = mad.almashtir(); saqla(); } }, ikon('karnay', 26), h('i', {}));
+const fonHolat = () => { fonT.setAttribute('aria-pressed', mad.ochiq); fonT.setAttribute('aria-label', mad.ochiq ? 'Madhiyani oʻchirish' : 'Madhiyani yoqish'); };
+malumot.then(m => { const q = new Madhiya(m, f => faylYoʻli(m, 'ovoz', f), { yoqiq: X.soz.fon !== false, oʻzgardi: fonHolat, blob: ilovami }); if (!q.bor) return; mad = q; fonT.hidden = false; document.body.append(fonT); fonHolat(); mad.tut(document.body.classList.contains('ichkarida')); for (const t of ['pointerup', 'keydown']) addEventListener(t, e => { if (!fonT.contains(e.target)) mad.birinchiBosish(); }); });
+
 const yoʻl = () => (location.hash.replace(/^#\/?/, '') || 'uy').split('/').map(decodeURIComponent);
 let tozala = null, navbat = 0, oldingi = '';
 async function chiz(qayta) {
@@ -45,7 +51,7 @@ async function chiz(qayta) {
   try { tozala?.(); } catch (e) { console.error(e); } tozala = null; if (!qayta) uxlat();
   const mashq = a === 'mashq' && b ? MASHQLAR.find(x => x.id === b) : null;
   const ekran = h('section', { class: 'ekran' + (mashq ? ' ichki ' + (mashq.rang || '') : ' s-' + id) });
-  document.body.classList.toggle('ichkarida', !!mashq || !!b);
+  document.body.classList.toggle('ichkarida', !!mashq || !!b); mad?.tut(!!mashq);
   pastki.querySelectorAll('a').forEach(l => { const s = l.dataset.id === id; l.classList.toggle('shu', s); s ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'); });
   try {
     if (mashq) {

@@ -39,7 +39,7 @@ void main(){
     float tv=(v-yU)/(.24*(.35+.65*ss(0.,.5,w1))), ti=(1.-ss(.8,1.05,tv))*ss(.03,.22,w1)*min(1.,J*4.), or=1.-.2*ss(.36,.5,abs(fract(u*5.2)-.5))*ss(.1,.6,tv); ich=mix(ich,vec3(.66,.565,.42)*pow((.5+.5*ss(0.,.6,tv))*(.45+.55*ss(0.,.7,w1))*or,2.),ti);
   }
   if(pirp>.01){ p=koz(p,kozA1,kozA2,ca,sa); p=koz(p,kozB1,kozB2,ca,sa); }
-  if(taq>.001){ vec2 h=(p-vec2(.168,.352))/vec2(.052,.036); p-=vec2(.0075,-.0045)*taq*exp(-dot(h,h)); }                // doirachi barmoqlari zarbga tegadi
+  if(taq>.001){ vec2 h=(p-vec2(.236,.342))/vec2(.044,.036); p-=vec2(-.0050,-.0055)*taq*exp(-dot(h,h)); }                // doirachi barmoqlari zarbga tegadi
   vec2 m=joy.xy+vec2(p.x/en,p.y)*joy.zw, g=vP; g=vec2(vP.x/en,vP.y)*joy.zw; vec4 c=textureGrad(surat,m,dFdx(g)*.72,dFdy(g)*.72);
   if(p.x<0.||p.x>en||p.y<0.||p.y>1.) c.a=0.; c.rgb=mix(c.rgb,ich,ichi); if(c.a<.004) discard;
   float s=mix(.42,1.,getShadowMask()), y=vP.y; vec3 r=c.rgb*s*mix(1.05,.60,ss(.18,1.02,y))*mix(1.,.93-.16*ss(.25,.8,y),orqa);  // yorugʻlik yuzlarga tushadi, etak sokinroq

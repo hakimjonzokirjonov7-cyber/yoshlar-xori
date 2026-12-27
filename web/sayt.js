@@ -4,6 +4,7 @@ import { atlasFon, atlasYassi, qarash } from './atlas.js';
 import { audio, Xor, OVOZLAR, chal, xorOvozi } from './umumiy/tovush.js';
 import { klaviatura, oqmi } from './umumiy/klaviatura.js';
 import * as M from './umumiy/malumot.js';
+import { Madhiya } from './umumiy/madhiya.js';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const kam = matchMedia('(prefers-reduced-motion:reduce)').matches, tor = matchMedia('(max-width:760px)'), gsap = window.gsap, ST = window.ScrollTrigger;
@@ -14,6 +15,8 @@ let T = TIL[til];
 // Matoning toʻzgʻigan qirrasi: har ip har xil uzunlikda tugaydi
 const tasodif = u => () => (u = (u * 16807) % 2147483647) / 2147483647;
 function qirra(n, bal, u, past) { const q = tasodif(u), t = [], pt = []; for (let i = 0; i < n; i++) { const a = i / n * 100, b = (i + 1) / n * 100, h = (q() * q() * bal).toFixed(1); t.push(`${a.toFixed(2)}% ${h}px`, `${b.toFixed(2)}% ${h}px`); if (past) { const g = (q() * q() * bal).toFixed(1); pt.unshift(`${b.toFixed(2)}% calc(100% - ${g}px)`, `${a.toFixed(2)}% calc(100% - ${g}px)`); } } return `polygon(${[...t, ...(past ? pt : ['100% 100%', '0 100%'])].join()})`; }
+// Ilova ichidagi brauzerlarda svh koʻrinadigan balandlikdan kichik chiqadi: bosh sahna haqiqiy balandlikni oladi (faqat en oʻzgarganda qayta oʻlchanadi)
+let oxEn = 0; function balandlik() { if (innerWidth === oxEn) return; oxEn = innerWidth; const s = $('#bosh'); s.style.removeProperty('--bal'); if (innerHeight > s.offsetHeight + 4 && innerHeight >= 540) s.style.setProperty('--bal', innerHeight + 'px'); } balandlik(); addEventListener('resize', balandlik);
 function qirralar() { const n = Math.min(170, Math.round(innerWidth / 9)), st = document.documentElement.style; st.setProperty('--tish', qirra(n, tor.matches ? 22 : 40, 77)); st.setProperty('--tish2', qirra(n >> 1, 20, 41, true)); } qirralar();
 
 // ── Xor sahnasi ──
@@ -25,8 +28,14 @@ for (const o of TARTIB) $('#xor').append(guruh[o] = e('button', { type: 'button'
 const ustida = o => { uch?.ustida(o); ustidagi = o; }; let ustidagi = null;
 const xor = new Xor(() => notalar()), bt = {}, soz = $('#xor-soz');
 for (const o of ['soprano', 'alt', 'tenor', 'bas']) $('#xor-tugma').append(bt[o] = e('button', { type: 'button', class: 'ov-t', 'data-o': o, 'aria-pressed': 'false', onclick: () => ovozBos(o) }, e('span')));
-const ham = e('button', { type: 'button', class: 'ham', onclick: () => { sahnaJim(); audio(); const h = xor.on.size === 4; OVOZLAR.forEach(o => xor.almashtir(o, !h)); holat(); if (!h) notalar(); } }); $('#xor-tugma').append(ham);
-function ovozBos(o) { yakkaJim(); audio(); if (xor.almashtir(o)) { holat(); notalar(o); } else holat(); }
+const ham = e('button', { type: 'button', class: 'ham', onclick: () => { sahnaJim(); audio(); const h = xor.on.size === 4; xorQoʻy(h ? [] : [...OVOZLAR], true); if (!h) notalar(); } }); $('#xor-tugma').append(ham);
+// Madhiyaning jonli yozuvi boʻlsa, xor oʻsha bilan kuylaydi; boʻlmasa ovozlar sintez qilinadi
+let mad = null, xorManba = ''; const jimOvoz = { nota() {}, kuch() {}, toʻxta() {} };
+function xorQoʻy(k, jim) {
+  const y = mad?.qoplaydi(k) || ''; if (y !== xorManba) { xor.toʻxta(); xorManba = y; } xor.yasa = y ? () => jimOvoz : xorOvozi;
+  OVOZLAR.forEach(o => xor.almashtir(o, k.includes(o))); if (mad) { mad.sahna(y ? k : [], jim); mad.tut(k.length && !y); } holat();
+}
+function ovozBos(o) { yakkaJim(); audio(); const bor = xor.on.has(o); xorQoʻy(bor ? xor.yoniq.filter(x => x !== o) : [...xor.yoniq, o], true); if (!bor) notalar(o); }
 function holat() {
   const n = xor.on.size; for (const o of TARTIB) { const s = xor.on.has(o); guruh[o].classList.toggle('yoniq', !n || s); guruh[o].classList.toggle('kuylayapti', s); bt[o].setAttribute('aria-pressed', s); }
   ham.textContent = n === 4 ? T.jim : T.ham; soz.textContent = !n ? T.h1 : n === 4 ? (matchMedia('(hover:hover)').matches ? T.h3 : T.h4) : T.h2;
@@ -43,7 +52,7 @@ const harflar = []; $$('.katta-soz').forEach(s => { const t = s.textContent; s.t
 const vazn = (el, w) => { el.style.fontVariationSettings = `"wght" ${w | 0}`; }, kuch = { v: 0 }; let toʻlqinda = false;
 function toʻlqin() { if (kam || !gsap) return; toʻlqinda = true; const k = t => { if (kuch.v < .004 && !xor.on.size) { harflar.forEach(h => vazn(h, 800)); toʻlqinda = false; return; } harflar.forEach((h, i) => vazn(h, 800 - 620 * kuch.v * (.5 + .5 * Math.sin(t / 300 - i * .62)))); requestAnimationFrame(k); }; requestAnimationFrame(k); }
 $('#bosh').addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && xor.on.size) xor.kuch(Math.max(.3, 1.3 - ev.clientY / innerHeight * 1.05)); });
-const sahnaJim = () => yakkaJim(), xorJim = () => { if (xor.on.size) { xor.toʻxta(); holat(); } };
+const sahnaJim = () => yakkaJim(), xorJim = () => { if (xor.on.size) xorQoʻy([]); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { xorJim(); yakkaJim(); } });
 new IntersectionObserver(([x]) => { if (!x.isIntersecting) xorJim(); }, { threshold: .12 }).observe($('#bosh'));
 
@@ -83,11 +92,11 @@ function uchYukla() {
 // ── Toʻrt ovoz ──
 const DIA = { bas: [40, 64], tenor: [48, 69], alt: [53, 74], soprano: [60, 81] }, RANG = { bas: ['#9fb0ff', '#c3cdff'], tenor: ['#4fe0cd', '#a4ece2'], alt: ['#ffc14d', '#ffdd9c'], soprano: ['#ff8aa8', '#ffc2d0'] }, KET = ['bas', 'tenor', 'alt', 'soprano'];
 const PO = [0, 2, 4, 5, 7, 9, 11], nom = m => { const i = PO.indexOf(m % 12); return i < 0 ? T.notalar[PO.indexOf(m % 12 - 1)] + '♯' : T.notalar[i]; }, nomO = m => nom(m) + (Math.floor(m / 12) - 1);
-let kl, yakka, hozir = -1; const ovB = {};
-function klavQur() { kl?.yechish(); kl = klaviatura({ past: 36, baland: 84, yorliq: 'Pianino', nom: (m, t) => t ? (m % 12 && oqmi(m) ? `${nom(m)} ${Math.floor(m / 12) - 1}` : nomO(m)) : m % 12 ? nom(m) : nomO(m), bos: m => chal(m, { uz: 1.8, kuch: .6 }) }); $('#ov-klav').replaceChildren(kl.el); kl.kal.forEach(b => { b.tabIndex = -1; }); if (hozir >= 0) { const [a, b] = DIA[KET[hozir]]; kl.belgila(Array.from({ length: b - a + 1 }, (_, i) => a + i)); } }
-function yakkaJim() { if (!yakka) return; yakka.s.forEach(clearTimeout); yakka.v.toʻxta(); const b = $('button', ovB[yakka.o]); b.setAttribute('aria-pressed', 'false'); b.firstChild.textContent = T.eshit; gsap?.killTweensOf(rasm[yakka.o], 'rotation'); gsap?.set(rasm[yakka.o], { rotation: 0 }); kl.belgila([], 'bosildi'); yakka = null; }
+let kl, klKut, yakka, hozir = -1; const ovB = {};
+function klavQur() { kl?.yechish(); kl = klaviatura({ past: 36, baland: 84, yorliq: 'Pianino', nom: (m, t) => t ? (m % 12 && oqmi(m) ? `${nom(m)} ${Math.floor(m / 12) - 1}` : nomO(m)) : m % 12 ? nom(m) : nomO(m), bos: m => { if (mad) { mad.tut(true); clearTimeout(klKut); klKut = setTimeout(() => mad.tut(!!yakka), 4000); } chal(m, { uz: 1.8, kuch: .6 }); } }); $('#ov-klav').replaceChildren(kl.el); kl.kal.forEach(b => { b.tabIndex = -1; }); if (hozir >= 0) { const [a, b] = DIA[KET[hozir]]; kl.belgila(Array.from({ length: b - a + 1 }, (_, i) => a + i)); } }
+function yakkaJim() { if (!yakka) return; yakka.s.forEach(clearTimeout); yakka.v.toʻxta(); mad?.tut(false); const b = $('button', ovB[yakka.o]); b.setAttribute('aria-pressed', 'false'); b.firstChild.textContent = T.eshit; gsap?.killTweensOf(rasm[yakka.o], 'rotation'); gsap?.set(rasm[yakka.o], { rotation: 0 }); kl.belgila([], 'bosildi'); yakka = null; }
 function yakkaKuy(o) {
-  if (yakka) { const shu = yakka.o === o; yakkaJim(); if (shu) return; } xorJim(); audio(); const [a, b] = DIA[o], q = [0, 4, 7, 12, 16, 12, 7, 4, 0].map(x => a + 3 + x).filter(m => m <= b), v = xorOvozi(o, q[0], 1.5); kl.belgila([q[0]], 'bosildi');
+  if (yakka) { const shu = yakka.o === o; yakkaJim(); if (shu) return; } xorJim(); audio(); mad?.tut(true); const [a, b] = DIA[o], q = [0, 4, 7, 12, 16, 12, 7, 4, 0].map(x => a + 3 + x).filter(m => m <= b), v = xorOvozi(o, q[0], 1.5); kl.belgila([q[0]], 'bosildi');
   yakka = { o, v, s: q.slice(1).map((m, i) => setTimeout(() => { v.nota(m); kl.belgila([m], 'bosildi'); }, (i + 1) * 520)) }; yakka.s.push(setTimeout(yakkaJim, q.length * 520 + 500)); if (gsap && !kam) gsap.fromTo(rasm[o], { rotation: -.9 }, { rotation: .9, duration: .95, ease: 'sine.inOut', repeat: -1, yoyo: true, transformOrigin: '50% 100%' }); const t = $('button', ovB[o]); t.setAttribute('aria-pressed', 'true'); t.firstChild.textContent = T.eshitj;
 }
 const rasm = {}, yoʻl = {};
@@ -113,6 +122,11 @@ function ovozga(i) {
   } else yassiKadr();
 }
 
+// ── Yonga yuradigan xonandalar: bosilsa toʻxtaydi, ekrandan chiqsa ham toʻxtaydi ──
+const yur = $$('.yurish'), yurNom = b => b.setAttribute('aria-label', b.getAttribute('aria-pressed') === 'true' ? T.yur2 : T.yur);
+for (const b of yur) { const s = e('span', { 'aria-hidden': 'true' }), k = b.dataset.yurish.split(' '); s.append(...[...k, ...k].map(o => e('img', { 'data-src': `rasm/ovoz-${o}.webp`, alt: '', decoding: 'async' }))); b.append(s); b.setAttribute('aria-pressed', 'false'); if (kam) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); } else b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); yurNom(b); }); }
+{ const ku = new IntersectionObserver(x => x.forEach(q => { q.target.classList.toggle('koʻrinadi', q.isIntersecting); if (q.isIntersecting) $$('img:not([src])', q.target).forEach(r => { r.src = r.dataset.src; }); }), { rootMargin: '300px' }); yur.forEach(b => ku.observe(b)); }
+
 // ── Ilova ──
 const EK = ['qatlam', 'ovoz', 'kuyla', 'quloq', 'qizdirish', 'sozlagich', 'metronom', 'pianino', 'nota'], li = {}, rs = {};
 for (const k of EK) { $('#il-roʻy').append(li[k] = e('li', {}, e('a', { href: `ilova/#/mashq/${k}` }, e('b'), e('span')))); li[k].addEventListener('pointerenter', ev => ev.pointerType === 'mouse' && ekran(k)); li[k].firstChild.addEventListener('focus', () => ekran(k)); $('#il-ekran').append(rs[k] = e('img', { src: `rasm/ekran-${k}.webp`, alt: '', width: 390, height: 800, loading: 'lazy' })); }
@@ -121,11 +135,12 @@ let ek; function ekran(k) { if (k === ek) return; const old = ek; ek = k; EK.for
 // ── Maʼlumotga bogʻliq boʻlimlar ──
 let m = null; const OY = { ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
 const sana = k => { const d = new Date(+M.vaqt(k) + 5 * 36e5), n = d.getUTCDate(), o = d.getUTCMonth(); return til === 'uz' ? `${n}-${M.OYLAR[o]}` : `${n} ${OY[til][o]}`; };
+const muqova = (y, bos) => e('span', { class: 'muq', 'aria-hidden': 'true' }, y.muqova && e('img', { src: M.faylYoʻli(m, 'rasm', y.muqova), alt: '', width: 1280, height: 720, loading: 'lazy', decoding: 'async', onerror: ev => ev.target.remove() }), bos && e('i', { html: '<svg viewBox="0 0 20 20"><path d="M3 1.500 18 10 3 18.500z"/></svg>' }));
 function maʼlumot() {
   if (!m) return; const hv = M.havolalar(m.aloqa), tg = hv.find(x => x.tur === 'telegram') || hv[0], tash = { target: '_blank', rel: 'noopener' };
   $('#ko-roʻy').replaceChildren(...(m.kelasi.length ? m.kelasi.map(k => e('article', { class: 'kq' }, e('time', { datetime: k.vaqt ? `${k.sana}T${k.vaqt}+05:00` : k.sana }, sana(k), e('small', {}, k.vaqt ? `${M.yil(k)}, ${T.soat} ${k.vaqt}` : M.yil(k))), e('div', {}, e('h3', {}, k.nomi), M.joyMatni(k) && e('p', {}, M.joyMatni(k)), k.kirish && e('p', {}, k.kirish)), e('div', { class: 't' }, k.chipta && /^https:/.test(k.chipta) && e('a', { href: k.chipta, ...tash }, T.chi), k.vaqt && e('a', { href: M.googleKalendar(k), ...tash }, T.kal), M.joyMatni(k) && e('a', { href: M.xarita(k), ...tash }, T.xar)))) : [e('div', { class: 'boʻsh' }, e('p', {}, T.k2), tg && e('a', { href: tg.url, ...tash }, T.k3.replace('Telegram', tg.nom)))]),
     ...(m.otgan.length ? [e('div', { class: 'ot-r' }, e('h3', {}, T.k4), e('ul', {}, m.otgan.map(k => e('li', {}, `${sana(k)} ${M.yil(k)}: ${k.nomi}${k.joy ? ', ' + k.joy : ''}`))))] : []));
-  const ras = m.rasmlar, yo = m.yozuvlar; $('#media').hidden = !(ras.length || yo.length); if (!$('#media').hidden) $('#me-r').replaceChildren(e('div', { class: 'yoz' }, yo.map((y, i) => y.fayl ? e('div', { 'data-o': OVOZLAR[i % 4] }, e('b', {}, y.nomi), e('audio', { controls: true, preload: 'none', src: M.faylYoʻli(m, 'yozuv', y.fayl) })) : e('a', { href: y.havola, 'data-o': OVOZLAR[i % 4], ...tash }, e('b', {}, y.nomi), til === 'uz' && y.izoh && e('span', {}, y.izoh), e('small', {}, M.manba(y.havola)[1])))), e('div', { class: 'sur' }, ras.map(r => e('img', { src: M.faylYoʻli(m, 'rasm', r.fayl), alt: r.izoh || '', loading: 'lazy' }))));
+  const ras = m.rasmlar, yo = m.yozuvlar; $('#media').hidden = !(ras.length || yo.length); if (!$('#media').hidden) $('#me-r').replaceChildren(e('div', { class: 'yoz' }, yo.map((y, i) => y.fayl ? e('div', { 'data-o': OVOZLAR[i % 4] }, muqova(y), e('b', {}, y.nomi), e('audio', { controls: true, preload: 'none', src: M.faylYoʻli(m, 'yozuv', y.fayl) })) : e('a', { href: y.havola, 'data-o': OVOZLAR[i % 4], ...tash }, muqova(y, true), e('b', {}, y.nomi), e('span', {}, [til === 'uz' && y.izoh, M.manba(y.havola)[1]].filter(Boolean).join(', '))))), e('div', { class: 'sur' }, ras.map(r => e('img', { src: M.faylYoʻli(m, 'rasm', r.fayl), alt: r.izoh || '', loading: 'lazy' }))));
   const j = m.jamoa, bir = [j.tuzilgan_yil && T.yilb(j.tuzilgan_yil), j.rahbar && T.rah(j.rahbar)].filter(Boolean).join(' '), hq = (til !== 'uz' && j['haqida_' + til]?.length ? j['haqida_' + til] : j.haqida) || []; $('#haqida').hidden = !(bir || hq.length); $('#ha-m').replaceChildren(...[bir, ...hq].filter(Boolean).map(p => e('p', {}, p)));
   $('#ch-q').hidden = !m.qoshilish?.ochiq; $('#al').replaceChildren(...hv.map(x => e('a', { href: x.url, ...tash }, `${x.nom}: ${x.yozuv}`)));
   $('#apk-izoh').textContent = ['APK', m.apk?.versiya, m.apk?.hajm].filter(Boolean).join(', '); if (m.apk?.fayl) $('#apk').href = m.apk.fayl;
@@ -137,11 +152,18 @@ function tilQoʻy(t, saqla) {
   $$('[data-t]').forEach(x => { const v = T[x.dataset.t]; if (v) x.textContent = v; }); $$('.til button').forEach(b => b.setAttribute('aria-pressed', b.dataset.til === t));
   for (const o of OVOZLAR) { bt[o].firstChild.textContent = T[o]; yoʻl[o].setAttribute('aria-label', T[o]); $('h3', ovB[o]).textContent = T[o]; $('.dia', ovB[o]).textContent = T.dia(nomO(DIA[o][0]), nomO(DIA[o][1])); $('.tv', ovB[o]).textContent = T['t_' + o]; $('button span', ovB[o]).textContent = T.eshit; }
   for (const k of EK) { $('b', li[k]).textContent = T[k][0]; $('span', li[k]).textContent = T[k][1]; }
-  $('#sa-r').replaceChildren(...T.s.map(([s, j]) => e('details', {}, e('summary', {}, s), e('p', {}, j)))); yakkaJim(); klavQur(); holat(); maʼlumot(); ST?.refresh();
+  yur.forEach(yurNom); fonHolat(); $('#sa-r').replaceChildren(...T.s.map(([s, j]) => e('details', {}, e('summary', {}, s), e('p', {}, j)))); yakkaJim(); klavQur(); holat(); maʼlumot(); ST?.refresh();
 }
 $$('.til button').forEach(b => b.addEventListener('click', () => tilQoʻy(b.dataset.til, true)));
 tilQoʻy(til); ovozga(0); ekran('ovoz');
-M.yukla('kontent/malumot.json').then(x => { m = x; maʼlumot(); ST?.refresh(); });
+const fonT = $('#fon-t');
+function fonHolat() { if (!mad?.bor) return; const fonT = $('#fon-t'); fonT.hidden = false; fonT.setAttribute('aria-pressed', mad.ochiq); fonT.setAttribute('aria-label', mad.ochiq ? T.fon1 : T.fon0); $('#f3').textContent = T.f4; }
+M.yukla('kontent/malumot.json').then(x => {
+  m = x; let yoq = false; try { yoq = localStorage.getItem('yx-fon') === '0'; } catch {}
+  const q = new Madhiya(m, f => M.faylYoʻli(m, 'ovoz', f), { yoqiq: !yoq, oʻzgardi: fonHolat });
+  if (q.bor) { mad = q; fonT.addEventListener('click', () => { const h = mad.almashtir(); try { localStorage.setItem('yx-fon', h ? '1' : '0'); } catch {} }); for (const t of ['pointerup', 'keydown']) addEventListener(t, ev => { if (!ev.target.closest?.('#fon-t')) mad.birinchiBosish(); }); }
+  fonHolat(); maʼlumot(); ST?.refresh();
+});
 
 // ── Taʼzim (sahifa oxiri) ──
 const tz = $('#taʼzim'); for (const o of TARTIB) tz.append(e('span', { class: `xg ${o} yoniq` }, XOR.filter(x => x.ovoz === o).map(x => e('span', { html: xorchi(x.n) }))));
