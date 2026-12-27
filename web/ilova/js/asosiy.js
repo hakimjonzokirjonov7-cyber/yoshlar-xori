@@ -59,7 +59,7 @@ async function chiz(qayta) {
       ekran.append(h('header', { class: 'ustki' }, h('a', { class: 'orqaga', href: '#/mashq', 'aria-label': 'Mashqlarga qaytish' }, ikon('orqaga', 26)), h('h1', {}, mashq.nom)), ichi);
       joy.replaceChildren(ekran); document.title = mashq.nom + ' | Yoshlar Xori';
       const mod = await mashq.yukla(); if (n !== navbat) return;
-      tozala = mod.default(ichi) || null;
+      tozala = mod.default(ichi, mad) || null;
     } else {
       tozala = sahifa[id](ekran, holat.m, b) || null; joy.replaceChildren(ekran);
       document.title = (BOʻLIM.find(x => x[0] === id)[1]) + ' | Yoshlar Xori';

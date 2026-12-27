@@ -17,12 +17,15 @@ section,footer{position:relative}
 .tepa a{text-decoration:none;font-weight:650;display:inline-flex;align-items:center;min-height:44px}.nom{gap:9px;font:700 clamp(14px,1.150vw,18px)/1.1 var(--katta)!important;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
 .nom-t{width:40px;color:#ffc23d;flex:none;transition:transform .4s var(--sokin)}.nom-t svg{display:block;width:100%}@media (hover:hover){.nom:hover .nom-t{transform:translateY(-2px) scale(1.06)}}
 .yoʻllar{display:flex;gap:inherit}.yoʻllar a{position:relative}.yoʻllar a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;background:var(--alt);transform:scaleX(0);transform-origin:0 0;transition:transform .3s var(--sokin)}.yoʻllar a:nth-child(2)::after{background:var(--soprano)}.yoʻllar a:nth-child(3)::after{background:var(--tenor)}.yoʻllar a:nth-child(4)::after{background:var(--bas)}@media (hover:hover){.yoʻllar a:hover::after{transform:none}}
-.fon-t{width:44px;height:44px;display:grid;place-items:center;margin:0 -6px}.fon-t[hidden]{display:none}.fon-t svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fon-t .yoq,.fon-t[aria-pressed=false] .ha{display:none}.fon-t[aria-pressed=false] .yoq{display:block}
+.fon-t{flex:none;width:44px;height:44px;display:grid;place-items:center;margin:0 -6px}.fon-t[hidden]{display:none}.fon-t svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fon-t .yoq,.fon-t[aria-pressed=false] .ha{display:none}.fon-t[aria-pressed=false] .yoq{display:block}
 .til{display:flex}.til button{min-width:40px;height:40px;font-weight:700;font-size:15px}.til [aria-pressed=true]{background:#fff;color:var(--siyoh)}
 .iplar{display:none}
 @supports (animation-timeline:scroll()){.iplar{display:grid;grid-template-columns:repeat(4,1fr);height:3px}.iplar i{background:var(--soprano);transform:scaleX(0);transform-origin:0 0;animation:ip linear both;animation-timeline:scroll(root);animation-range:0% 25%}.iplar i:nth-child(2){background:var(--alt);animation-range:25% 50%}.iplar i:nth-child(3){background:var(--tenor);animation-range:50% 75%}.iplar i:nth-child(4){background:var(--bas);animation-range:75% 100%}}
 @keyframes ip{to{transform:none}}
-@media (max-width:760px){.yoʻllar{display:none}.tepa nav{height:calc(56px + env(safe-area-inset-top))}}@media (max-width:359px){.tepa nav{gap:10px;padding-inline:14px}.nom{gap:8px;font-size:13px!important}.til button{min-width:36px;font-size:14px}}
+@media (max-width:760px){.yoʻllar{display:none}.tepa nav{height:calc(56px + env(safe-area-inset-top))}}
+/* madhiya tugmasi va til doim toʻliq sigʻadi: telefonda nom ikki qatorda, planshetda faqat belgi qoladi */
+@media (max-width:430px){.nom{max-width:140px;white-space:normal}.tepa nav{gap:12px}}@media (min-width:761px) and (max-width:1000px){.nom{font-size:0!important}.tepa nav{gap:14px}.yoʻllar a{white-space:nowrap}}
+@media (max-width:359px){.tepa nav{gap:10px;padding-inline:14px}.nom{gap:8px;font-size:13px!important}.til button{min-width:36px;font-size:14px}}
 /* bosh sahna: atlas → «Yoshlar» → xor → «Milliy Xori» → tugmalar */
 .sahna{--en:calc(100vw - 2*var(--chet));--k1:min(calc(var(--en)/5.200),calc(var(--bal)*.3));--k2:min(calc(var(--en)/6.450),calc(var(--bal)*.21));--bal:100vh;--tug:112px;--nis:2.52;
   --bor:calc(var(--bal) - 64px - .5*var(--k1) - .5*var(--k2) - var(--tug) + 16px - var(--ost));--ost:max(14px,calc(env(safe-area-inset-bottom) - 10px));--xen:min(calc(var(--en)*.94),calc(var(--bor)*var(--nis)));

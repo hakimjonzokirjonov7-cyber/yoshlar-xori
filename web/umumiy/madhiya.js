@@ -6,8 +6,8 @@ const FON = .13, OVOZ = ['soprano', 'alt', 'tenor', 'bas'];
 export class Madhiya {
   /** yoʻl(fayl) — manzil; yoqiq — fon yoqilganmi; oʻzgardi() — tugma holatini yangilash; blob — faylni avval toʻliq oʻqish (ilova ichida) */
   constructor(m, yoʻl, { yoqiq = true, oʻzgardi = () => {}, blob = false } = {}) {
-    const q = (m && m.madhiya) || {}; this.toliq = q.toliq ? yoʻl(q.toliq) : ''; this.qism = OVOZ.every(o => q[o]) ? [...OVOZ, ...(q.birga ? ['birga'] : [])].map(o => [o, yoʻl(q[o])]) : null; this.halqa = q.halqa; // halqa: [boshi, oxiri] soniyada — parcha shu oraliqda uzluksiz aylanadi
-    this.yoqiq = yoqiq; this.oʻzgardi = oʻzgardi; this.blob = blob; this.bosildi = this.tutildi = this.dam = false; this.sah = null;
+    const q = (m && m.madhiya) || {}; this.toliq = q.toliq ? yoʻl(q.toliq) : ''; this.qism = OVOZ.every(o => q[o]) ? [...OVOZ, ...(q.birga ? ['birga'] : [])].map(o => [o, yoʻl(q[o])]) : null; this.halqa = q.halqa; // halqa: [boshi, oxiri, ayollar kirishi, erkaklar kirishi] soniyada; parcha shu oraliqda uzluksiz aylanadi
+    this.yoqiq = yoqiq; this.oʻzgardi = oʻzgardi; this.blob = blob; this.bosildi = this.tutildi = this.dam = false; this.sah = null; this.kuch = 1;
     if (!this.toliq) return;
     this.el = new Audio(); this.el.loop = true; this.el.preload = 'none'; this.el.crossOrigin = 'anonymous';
     if (blob) fetch(this.toliq).then(r => r.blob()).then(b => { this.el.src = URL.createObjectURL(b); }).catch(() => { this.el.src = this.toliq; }); else this.el.src = this.toliq;
@@ -39,15 +39,19 @@ export class Madhiya {
       const p = this.el.play(); if (p) p.catch(() => { if (this.el.paused) { this.bosildi = this.yangrayapti = false; } });
     } else if (this.g) { this.g.gain.setTargetAtTime(0, audio().currentTime, .09); this.yangrayapti = false; this.kut = setTimeout(() => this.el.pause(), 420); }
   }
-  /** Toʻrt ovoz va asl yozuv («birga») bir soatda yuradi: ovoz qoʻshilganda yoki olinganda faqat balandligi oʻzgaradi. Toʻrttalasi birga boʻlsa, asl yozuv yangraydi */
-  async qismlar(k) {
-    this.kerak = k; const c = audio();
-    if (!this.buf) this.buf = Promise.all(this.qism.map(async ([o, u]) => [o, await c.decodeAudioData(await (await fetch(u)).arrayBuffer())]));
-    let b; try { b = await this.buf; } catch { this.buf = null; return; }
-    if (!this.kerak) return;
-    if (!this.yur) { const t = c.currentTime + .06, [h0, h1] = this.halqa || [0, Math.min(...b.map(x => x[1].duration))]; this.yur = b.map(([o, x]) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = x; s.loop = true; s.loopStart = h0; s.loopEnd = h1; g.gain.value = 0; s.connect(g); g.connect(chiqishga()); s.start(t, h0); return { o, s, g }; }); }
-    const n = this.kerak.length, asl = n === 4 && this.yur.some(x => x.o === 'birga'), v = n > 1 ? .8 : 1;
-    this.yur.forEach(x => x.g.gain.setTargetAtTime(x.o === 'birga' ? +asl : !asl && this.kerak.includes(x.o) ? v : 0, c.currentTime, .08));
+  /** Toʻrt ovoz va asl yozuv («birga») bir soatda yuradi. Bosilgan ovoz birinchi yuklanadi, qolganlari orqadan; toʻrttalasi birga boʻlsa, asl yozuv yangraydi */
+  qismlar(k) {
+    this.kerak = k; const asl = k.length === 4 && this.qism.some(x => x[0] === 'birga'), h = asl ? ['birga'] : k;
+    Promise.all(h.map(o => this.ol(o))).then(() => { this.ula(); return Promise.all(this.qism.map(x => this.kerak && this.ol(x[0]))); }).then(() => this.ula()).catch(() => {});
   }
-  qismJim() { this.kerak = null; if (!this.yur) return; const y = this.yur, c = audio(); this.yur = null; y.forEach(x => { x.g.gain.setTargetAtTime(0, c.currentTime, .1); x.s.stop(c.currentTime + .6); x.s.onended = () => x.g.disconnect(); }); }
+  ol(o) { const c = audio(), b = this.buf || (this.buf = {}); return b[o] || (b[o] = fetch(this.qism.find(x => x[0] === o)[1]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(x => new Promise((ha, yoʻq) => c.decodeAudioData(x, ha, yoʻq))).then(x => (b[o].tayyor = x)).catch(x => { delete b[o]; throw x; })); }
+  /** Tayyor boʻlgan yozuvlarni umumiy soatning ayni joyidan ulaydi va balandliklarni qoʻyadi */
+  ula() {
+    if (!this.kerak) return; const c = audio(), t = c.currentTime + .05, y = this.yur || (this.yur = {}), T = this.qism.map(x => x[0]).filter(o => this.buf[o] && this.buf[o].tayyor); if (!T.length) return;
+    const [h0, h1, ayol = h0, erkak = ayol] = this.halqa || [0, Math.min(...T.map(o => this.buf[o].tayyor.duration))]; if (this.soat == null) this.soat = t - (this.kerak.some(o => o === 'soprano' || o === 'alt') ? ayol : erkak); let p = t - this.soat; if (p >= h1) p = h0 + (p - h0) % (h1 - h0);
+    for (const o of T) if (!y[o]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.buf[o].tayyor; s.loop = true; s.loopStart = h0; s.loopEnd = h1; g.gain.value = 0; s.connect(g); g.connect(chiqishga()); s.start(t, p); y[o] = { s, g }; }
+    const n = this.kerak.length, asl = n === 4 && y.birga, v = n > 1 ? .8 : 1; for (const o in y) y[o].g.gain.setTargetAtTime(this.kuch * (o === 'birga' ? +!!asl : !asl && this.kerak.includes(o) ? v : 0), t, .08);
+  }
+  kuchQoʻy(v) { this.kuch = v; if (this.yur) this.ula(); }
+  qismJim() { this.kerak = this.soat = null; if (!this.yur) return; const y = this.yur, c = audio(); this.yur = null; for (const o in y) { const x = y[o]; x.g.gain.setTargetAtTime(0, c.currentTime, .1); x.s.stop(c.currentTime + .6); x.s.onended = () => x.g.disconnect(); } }
 }

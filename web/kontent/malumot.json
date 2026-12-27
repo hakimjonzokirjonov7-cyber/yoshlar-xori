@@ -53,7 +53,7 @@
       ]
     }
   ],
-  "madhiya": { "_izoh": "Fayllar web/ovoz/ papkasiga qoʻyiladi. toliq: butun xor yozuvi (fon va «Hammasi birga»). Toʻrttala ovoz alohida yozilsa (bir xil boshlanish, 90 soniyagacha), sahnadagi tugmalar ham jonli kuylaydi.", "toliq": "", "soprano": "", "alt": "", "tenor": "", "bas": "" },
+  "madhiya": { "_izoh": "Fayllar web/ovoz/ papkasida. toliq: butun qoʻshiq (fonda past yangraydi). birga: naqorotning asl yozuvi («Hammasi birga»). soprano, alt, tenor, bas: shu naqorotdan ajratilgan ovozlar. halqa: aylanadigan oraliqning boshi va oxiri, keyin ayollar va erkaklar birinchi marta kiradigan joy, soniyada. Hammasi bir xil joydan boshlanishi shart.", "toliq": "madhiya.mp3", "birga": "madhiya-birga.mp3", "soprano": "madhiya-soprano.mp3", "alt": "madhiya-alt.mp3", "tenor": "madhiya-tenor.mp3", "bas": "madhiya-bas.mp3", "halqa": [2.91, 34.91, 0.25, 3.68] },
   "yozuvlar": [
     { "nomi": "Surxoncha", "izoh": "Klip", "havola": "https://youtu.be/hDzZ-GV64eA", "muqova": "ijro-surxoncha.webp" },
     { "nomi": "Yangi Oʻzbekiston yulduzlari", "izoh": "Klip", "havola": "https://youtu.be/dKLrqff1_uk", "muqova": "ijro-yulduzlar.webp" },
@@ -70,8 +70,8 @@
   "rasmlar": [],
   "sayt": "https://hakimjonzokirjonov7-cyber.github.io/yoshlar-xori/",
   "apk": {
-    "versiya": "1.4",
+    "versiya": "1.5",
     "fayl": "yuklash/Yoshlar-Xori.apk",
-    "hajm": "1 MB"
+    "hajm": "5,5 MB"
   }
 }
