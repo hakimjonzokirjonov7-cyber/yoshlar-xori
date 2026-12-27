@@ -157,7 +157,7 @@ input[type=range]{appearance:none;-webkit-appearance:none;flex:1;width:100%;heig
 /* bir oʻzim xor */
 .ql{display:flex;flex-direction:column;gap:18px}.ql h2{font-size:clamp(34px,10vw,46px);margin-bottom:6px}
 .ql-r{display:grid}.ql-q{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--chiz)}.ql-q:last-child{border:0}
-.ql-x{width:54px;height:62px;overflow:hidden;flex:none;padding-top:2px}.ql-q .qm b{font:800 25px/1.1 var(--sarlavha)}
+.ql-x{width:58px;height:66px;overflow:hidden;flex:none;border-radius:14px;background:rgba(255,255,255,.07)}.ql-x .xorchi{width:250%;margin:1px 0 0 -75%}.ql-q .qm b{font:800 25px/1.1 var(--sarlavha)}
 .ql-q .dumaloq[aria-pressed=true]{opacity:.4;box-shadow:inset 0 0 0 2px currentColor}
 .ql-yoz{width:52px;height:52px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;flex:none}.ql-yoz i{width:32px;height:32px;border-radius:50%;background:#ff4b76;transition:transform .15s}.ql-yoz:active i{transform:scale(.8)}
 .ql-y{height:5px;border-radius:3px;background:var(--yuza2);overflow:hidden;margin-top:-6px;flex:none}.ql-y i{display:block;height:100%;background:var(--oltin);transform:scaleX(0);transform-origin:0 0}

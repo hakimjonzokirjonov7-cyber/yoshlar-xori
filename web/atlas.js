@@ -34,28 +34,33 @@ export function qarash(nisbat, { fov = 20, kam = [0, 2, 14], nishon = [0, 1, -.4
 }
 
 const FON = `uniform mat4 im; uniform vec3 kam; uniform float vaqt,och,ip,yum,D,uK; uniform vec4 ov; uniform vec2 olch; uniform vec3 R0,R1,R2,R3,R4,R5;
+float kuchi(float c){ float v=mod(c+200.,4.); return v<.5?ov.x:v<1.5?ov.z:v<2.5?ov.y:ov.w; }
+// bitta ip rangi: sokin paytda toʻq, ovozi kuylaganda oʻz rangiga kiradi
+vec3 ip1(vec2 p, vec3 yer){ float c=floor(p.x), v=mod(c+200.,4.), k=kuchi(c); vec3 A=v<.5?R1:v<1.5?R3:v<2.5?R2:R4, Q=v<.5?R2:v<1.5?R5*.8:v<2.5?R1:R3;
+  vec4 r=abr(p+vec2(0.,-vaqt*.05*k),ip,.0,yum); vec3 l=yer*mix(1.,.8,k); l=mix(l,mix(yer*1.7+vec3(.0,.012,.012),A*.84,k),r.x); l=mix(l,mix(yer*2.6+.02,R5*.62,k*.92),r.z); l=mix(l,mix(yer*.7,Q*.84,k),r.y); return mix(l,mix(yer*1.2,R0*.5,k),r.w); }
 void main(){
   vec2 u=gl_FragCoord.xy/olch*2.-1.; vec4 b=im*vec4(u,1.,1.); vec3 rd=normalize(b.xyz/b.w-kam), ro=kam; float R=1.6, t, s, pol=0.;
   float tw=(-D-ro.z)/rd.z, yw=ro.y+rd.y*tw, tf=-ro.y/min(rd.y,-1e-5), zf=ro.z+rd.z*tf;
   if(rd.y<0. && zf>-D+R){ t=tf; s=-(zf+D-R); pol=1.; }
   else if(yw>R){ t=tw; s=R*1.5708+yw-R; }
   else { vec2 o=vec2(ro.y-R,ro.z+D-R), d=vec2(rd.y,rd.z); float A=dot(d,d), B=dot(o,d), C=dot(o,o)-R*R; t=(-B+sqrt(max(B*B-A*C,0.)))/A; vec2 q=o+d*t; s=R*atan(-q.y,-q.x); pol=smoothstep(.9,0.,s); }
-  float x=ro.x+rd.x*t; float dev=1.-pol, xx=x+.035*sin(s*1.7+vaqt*.5+x*.8)*dev+.02*sin(s*3.1-vaqt*.35)*dev;
-  vec2 p=vec2(xx*uK,(s-.25*vaqt*.12)*uK); float c=floor(p.x), v=mod(c+200.,4.), kuch=v<.5?ov.x:v<1.5?ov.z:v<2.5?ov.y:ov.w; vec3 rang=v<.5?R1:v<1.5?R3:v<2.5?R2:R4, qosh=v<.5?R2:v<1.5?R5:v<2.5?R1:R3;
-  vec4 r=abr(p+vec2(0.,-vaqt*.05*kuch),ip,.0,yum);
-  vec3 yer=R0*(.82+.3*smoothstep(6.,1.,s)), sokin=yer*1.55+vec3(.0,.012,.012); float k=kuch;
-  vec3 rr=mix(sokin,rang,k), rq=mix(yer*.72,qosh,k), ro2=mix(yer*2.3+.02,R5*.8,k*.92);
-  vec3 col=mix(yer,yer*mix(1.,.8,kuch),1.); col=mix(col,rr,r.x); col=mix(col,ro2,r.z); col=mix(col,rq,r.y); col=mix(col,mix(yer*1.2,R0*.5,k),r.w);
+  float x=ro.x+rd.x*t, dev=1.-pol, yq=s*.35+vaqt*.18;
+  // taxlamlar: osilgan ogʻir ipak. h — boʻrtiq, n — qiyalik; naqsh ham taxlam bilan birga buraladi
+  float a1=x*4.1+.55*sin(yq*.9)+.35*sin(x*1.3+1.), a2=x*9.3+1.7*sin(x*.8)+.5*sin(yq*1.3+x), h=.62*sin(a1)+.27*sin(a2)+.11*sin(x*21.+sin(yq)*1.2), n=.62*cos(a1)*4.1/6.+.27*cos(a2)*9.3/9.+.11*cos(x*21.+sin(yq)*1.2);
+  float k2=dev+.22*pol; vec2 p=vec2((x+(.055*n+.03*sin(s*1.7+vaqt*.5+x*.8))*k2)*uK,(s-.25*vaqt*.12+.03*h*k2)*uK);
+  vec3 yer=R0*(.82+.3*smoothstep(6.,1.,s)), col=vec3(0.); float yoy=mix(.085,.05,pol); for(int i=0;i<6;i++){ float o=(float(i)-2.5)/5.; col+=ip1(p+vec2(o*yoy,abs(o)*yoy*.6-yoy*.15),yer); } col/=6.;
   // toʻqilish: iplar tepadan navbat bilan tushadi
-  float ipn=floor(p.x*ip), tush=9.*(1.-och)*(.55+.9*xh(ipn*.71))-1.2*(1.-och); float bor=smoothstep(tush-.05,tush+.35,s); float ipk=abs(fract(p.x*ip)-.5)*2.;
-  vec3 quruq=R0*.42*(.75+.5*smoothstep(1.,.2,ipk)); col=mix(quruq,col,och>.999?1.:bor); col+=mix(rang,R5,.3)*(1.-smoothstep(.0,.22,abs(s-tush)))*step(.001,1.-och)*.8;
-  // taxlam, ip donasi, yorugʻlik
-  float f=sin(xx*2.6+.7*sin(s*.8+vaqt*.35)+.4*sin(xx*6.1)); col*=mix(1.,.8+.24*f,dev); col+=col*pow(max(f,0.),6.)*.32*dev; col*=.95+.07*smoothstep(1.,.3,ipk);
-  float d=length(vec2(x*.17,(s-(D*.55))*.2)); col*=mix(.98,.36,smoothstep(.15,1.25,d))*mix(.7,1.,smoothstep(.0,1.,length(vec2(x*.24,(s-D*.62)*.62)))); col*=mix(1.,.86,pol);
+  if(och<.999){ float ipn=floor(p.x*17.), tush=9.*(1.-och)*(.55+.9*xh(ipn*.71))-1.2*(1.-och), ipk=abs(fract(p.x*17.)-.5)*2.; col=mix(R0*.42*(.75+.5*smoothstep(1.,.2,ipk)),col,smoothstep(tush-.05,tush+.35,s)); col+=mix(R2,R5,.3)*(1.-smoothstep(.0,.22,abs(s-tush)))*.8*min(1.,(1.-och)*8.); }
+  // yorugʻlik: chapdan iliq nur, taxlam ichida soya, ipak yaltirashi
+  float nur=.5-.5*n, chuq=smoothstep(-1.,.35,h), sham=pow(clamp(1.-abs(n+.42)*1.35,0.,1.),5.); col*=mix(1.,(.30+.95*nur)*mix(.42,1.08,chuq),dev*.92); col*=mix(1.,.80+.28*nur,pol*.8);
+  col+=(col*.75+vec3(.05,.052,.045)*dot(col,vec3(.5)))*sham*dev*.85; col*=.965+.05*xh(floor(gl_FragCoord.x))*dev;
+  float d=length(vec2(x*.17,(s-(D*.55))*.2)); col*=mix(1.04,.24,smoothstep(.12,1.2,d))*mix(.62,1.,smoothstep(.0,1.,length(vec2(x*.24,(s-D*.62)*.62)))); col*=mix(1.,.70,pol);
+  float l=dot(col,vec3(.3,.59,.11)); col=mix(vec3(l),col,.90); col=mix(col,col*vec3(.86,1.,1.05),smoothstep(.35,.0,l)*.6);   // ranglar odamlardan oʻtib ketmasin
+  col+=vec3(.030,.034,.026)*exp(-pow(length(vec2(x*.22,(s-D*1.05)*.34)),2.));                                             // sahna havosi
   gl_FragColor=vec4(col,1.); }`;
 /** Sahna orti: mato devordan polga silliq tushadi. Ustunlar navbat bilan toʻrt ovozga tegishli: ovoz kuylasa, oʻz ustunlari rangga kiradi */
 export function atlasFon(kanvas, { D = 3.4, uK = 1.15 } = {}) {
-  const d = dastur(kanvas, FON); if (!d) return null; const { g, u } = d; ['yer', 'soprano', 'alt', 'tenor', 'bas', 'oq'].forEach((k, i) => d.rang('R' + i, RANGLAR[k])); g.uniform1f(u('D'), D); g.uniform1f(u('uK'), uK); g.uniform1f(u('ip'), 17); g.uniform1f(u('yum'), .03);
+  const d = dastur(kanvas, FON); if (!d) return null; const { g, u } = d; ['yer', 'soprano', 'alt', 'tenor', 'bas', 'oq'].forEach((k, i) => d.rang('R' + i, RANGLAR[k])); g.uniform1f(u('D'), D); g.uniform1f(u('uK'), uK); g.uniform1f(u('ip'), 54); g.uniform1f(u('yum'), .055);
   return { olcham: d.olcham, chiz({ im, kam, vaqt = 0, och = 1, ov = [0, 0, 0, 0] }) { g.uniformMatrix4fv(u('im'), false, im); g.uniform3fv(u('kam'), kam); g.uniform1f(u('vaqt'), vaqt); g.uniform1f(u('och'), och); g.uniform4fv(u('ov'), ov); d.chiz(); } };
 }
 
@@ -68,10 +73,10 @@ export const MATO = {
   soprano: { kat: 112, s: .15, r: ['#ec2456', '#ffb31a', '#5c0a33', '#fff6ea', '#16c7b0'] },
 };
 const YASSI = `uniform vec2 olch; uniform float vaqt,u,kA,kB,sA,sB,zich,tak; uniform vec3 A0,A1,A2,A3,A4,B0,B1,B2,B3,B4;
-vec3 mato(vec2 q,float k,float s,vec3 a,vec3 b,vec3 c,vec3 o,vec3 e){ vec2 p=q/k; if(tak>.5) p.x=mod(p.x,6.); vec4 r=abr(p,17.,s,max(.028,1.6/k)); vec3 z=mix(a,b,r.x); z=mix(z,o,r.z); z=mix(z,c,r.y); z=mix(z,e,r.w); float i=abs(fract(p.x*17.)-.5)*2.; return z*(.955+.06*smoothstep(1.,.3,i)); }
+vec3 mato(vec2 q,float k,float s,vec3 a,vec3 b,vec3 c,vec3 o,vec3 e){ vec2 p=q/k; if(tak>.5) p.x=mod(p.x,6.); vec4 r=abr(p,46.,s,max(mix(.055,.036,tak),1.8/k)); vec3 z=mix(a,b,r.x); z=mix(z,o,r.z); z=mix(z,c,r.y); z=mix(z,e,r.w); float i=abs(fract(p.x*46.)-.5)*2.; return z*(.95+.06*smoothstep(1.,.3,i)*(.6+.4*xh(floor(p.x*46.)))); }
 void main(){ vec2 q=vec2(gl_FragCoord.x,olch.y-gl_FragCoord.y)/zich; float H=olch.y/zich, ip=floor(q.x/9.), b=u*(H*1.75+30.)-xh(ip)*H*.75-15.;
   vec2 w=q+vec2(5.*sin(q.y*.006+vaqt*.6),0.)*(1.-tak); vec3 c=q.y<b? mato(w,kB,sB,B0,B1,B2,B3,B4) : mato(w,kA,sA,A0,A1,A2,A3,A4);
-  c=mix(c,B3,(1.-smoothstep(0.,14.,abs(q.y-b)))*step(.001,u)*step(u,.999)); float f=sin(q.x*.011+.8*sin(q.y*.004+vaqt*.4)+vaqt*.25); c*=mix(1.,.93+.09*f,1.-tak); gl_FragColor=vec4(c,1.); }`;
+  c=mix(c,B3,(1.-smoothstep(0.,14.,abs(q.y-b)))*step(.001,u)*step(u,.999)); if(tak<.5){ float a=q.x*.021+.9*sin(q.y*.0035+vaqt*.35)+vaqt*.12, n=.65*cos(a)+.35*cos(q.x*.053+1.1*sin(q.y*.006)+a*.4), l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,.90)*(.70-.17*n)+c*pow(clamp(1.-abs(n+.45)*1.4,0.,1.),4.)*.16; c*=mix(1.,.80,smoothstep(.25,.75,gl_FragCoord.x/olch.x)); } gl_FragColor=vec4(c,1.); }`;
 export function atlasYassi(kanvas) {
   const d = dastur(kanvas, YASSI); if (!d) return null; const { g, u } = d; let z = 1; const qoʻy = (h, o) => { const m = MATO[o]; m.r.forEach((r, i) => d.rang(h + i, r)); g.uniform1f(u('s' + h), m.s); return m.kat; };
   return { olcham(w, h, zich) { z = zich; d.olcham(w, h, zich); g.uniform1f(u('zich'), zich); }, chiz({ dan, ga, u: p = 1, vaqt = 0, kat = 1, tak = 0 }) { g.uniform1f(u('kA'), qoʻy('A', dan) * kat); g.uniform1f(u('kB'), qoʻy('B', ga) * kat); g.uniform1f(u('u'), p); g.uniform1f(u('vaqt'), vaqt); g.uniform1f(u('tak'), tak); d.chiz(); } };

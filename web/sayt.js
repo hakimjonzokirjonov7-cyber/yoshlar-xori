@@ -19,7 +19,7 @@ function qirralar() { const n = Math.min(170, Math.round(innerWidth / 9)), st = 
 // ── Xor sahnasi ──
 const TARTIB = ['tenor', 'bas', 'soprano', 'alt'], guruh = {}; let uch = null; // uch — 3D sahna, boʻlmasa surat
 // Joylashuv: keng ekranda ikki qator (k), telefonda toʻrt qator (t); hammasi foizda
-const joyi = (o, i) => { const ayol = o === 'soprano' || o === 'alt', q = 10.2, k = ayol ? [i * q + (o === 'alt' ? 5 * q + 4.2 : 0), 36] : [5.2 + i * q + (o === 'bas' ? 4 * q + 4.2 : 0), 0], t = { bas: -5, tenor: 12, alt: 29, soprano: 47 }[o]; return `--kx:${k[0]}%;--ky:${k[1]}%;--kw:14%;--tx:${o === 'soprano' ? -3 + i * 18.7 : (o === 'tenor' ? 3 : 1) + i * 22}%;--ty:${t}%;--tw:31%`; };
+const joyi = (o, i) => { const ayol = o === 'soprano' || o === 'alt', q = 10.4, k = ayol ? [i * q - 1 + (o === 'alt' ? 5 * q + 2.8 : 0), 28.5] : [7.2 + i * 9.6 + (o === 'bas' ? 4 * 9.6 + 2.6 : 0), 3.5], t = { bas: -5, tenor: 12, alt: 29, soprano: 47 }[o]; return `--kx:${k[0]}%;--ky:${k[1]}%;--kw:16.4%;--tx:${o === 'soprano' ? -3 + i * 18.7 : (o === 'tenor' ? 3 : 1) + i * 22}%;--ty:${t}%;--tw:31%`; };
 const odamlar = o => XOR.filter(x => x.ovoz === o).map((x, i) => e('span', { style: joyi(o, i), html: xorchi(x.n) }));
 for (const o of TARTIB) $('#xor').append(guruh[o] = e('button', { type: 'button', class: `xg ${o} yoniq`, tabindex: -1, 'aria-hidden': 'true', onclick: () => ovozBos(o), onpointerover: ev => ev.pointerType === 'mouse' && ustida(o), onpointerleave: () => ustida(null) }, odamlar(o)));
 const ustida = o => { uch?.ustida(o); ustidagi = o; }; let ustidagi = null;
@@ -59,10 +59,10 @@ function kuchli() {
 const atlas = (() => { try { return atlasFon($('#atlas')); } catch { return null; } })(), bosh = $('#bosh'), matoK = [0, 0, 0, 0]; let matoOch = kam ? 1 : 0, matoV = 0, matoTirik = false, matoOldin = 0, boshKoʻr = true;
 const tor3 = () => $('#xor').clientWidth / $('#xor').clientHeight < 1.35;
 function matoKadr(dt) {
-  if (!atlas || uch) return; matoV += dt; matoOch = Math.min(1, matoOch + dt / 2.6); const n = xor.on.size; OVOZLAR.forEach((o, i) => { const g = n ? (xor.on.has(o) ? 1 : 0) : ustidagi === o ? .75 : .2 + .1 * Math.sin(matoV * .5 + i * 1.57); matoK[i] += (g - matoK[i]) * (kam ? 1 : 1 - Math.exp(-3.2 * dt)); });
+  if (!atlas || uch) return; matoV += dt; matoOch = Math.min(1, matoOch + dt / 2.6); const n = xor.on.size; OVOZLAR.forEach((o, i) => { const g = n ? (xor.on.has(o) ? 1 : 0) : ustidagi === o ? .75 : .42 + .1 * Math.sin(matoV * .5 + i * 1.57); matoK[i] += (g - matoK[i]) * (kam ? 1 : 1 - Math.exp(-3.2 * dt)); });
   const w = bosh.clientWidth, h = bosh.clientHeight, x = $('#xor'), t = tor3(), d = (t ? 3.3 : 5.95) * w / x.clientWidth / (.3527 * w / h), q = t ? .11 : .085, y0 = t ? 1.45 : 1, z0 = t ? -1.1 : -.4, kam_ = [0, y0 + Math.sin(q) * d, z0 + Math.cos(q) * d];
   const f = [0, y0 - kam_[1], z0 - kam_[2]], L = Math.hypot(...f), a = -kam_[1], b = -kam_[2], ch = (f[1] * a + f[2] * b) / L, yu = (-f[2] * a + f[1] * b) / L, sur = yu / ch / .17633 - (1 - 2 * (x.offsetTop + x.clientHeight) / h);
-  atlas.olcham(w, h, Math.min(devicePixelRatio || 1, 1.25)); const s = matoOch * matoOch * (3 - 2 * matoOch); atlas.chiz({ ...qarash(w / h, { kam: kam_, nishon: [0, y0, z0], sur }), vaqt: matoV, och: s, ov: matoK });
+  atlas.olcham(w, h, Math.min(devicePixelRatio || 1, .8)); const s = matoOch * matoOch * (3 - 2 * matoOch); atlas.chiz({ ...qarash(w / h, { kam: kam_, nishon: [0, y0, z0], sur }), vaqt: matoV, och: s, ov: matoK });
 }
 /** Surat holatida mato faqat ochilayotganda va xor kuylayotganda harakatlanadi: batareya tejaladi */
 function matoYurgiz() {

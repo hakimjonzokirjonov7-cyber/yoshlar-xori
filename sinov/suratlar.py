@@ -2,7 +2,7 @@
 import sys, os
 from PIL import Image
 D = sys.argv[1]; L = Image.LANCZOS; ol = lambda n: Image.open(f'{D}/{n}.png').convert('RGBA')
-E, B = 155, 280; V = Image.new('RGBA', (17 * E, 2 * B), (0, 0, 0, 0))
+E, B = 186, 336; V = Image.new('RGBA', (17 * E, 2 * B), (0, 0, 0, 0))
 for i in range(17):
     for j, k in enumerate('xk'): V.paste(ol(f'{k}{i}').resize((E, B), L), (i * E, j * B))
 V.save('web/umumiy/xorchilar.webp', quality=62, alpha_quality=62, method=6)
